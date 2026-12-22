@@ -1,0 +1,8 @@
+config BR2_PACKAGE_LIBRETRO_BEETLE_VB
+	bool "mednafen_vb (Virtual Boy)"
+	depends on BR2_PACKAGE_RETROARCH
+	depends on BR2_INSTALL_LIBSTDCPP
+	help
+	  Rdzeń libretro: Virtual Boy.
+
+	  https://github.com/libretro/beetle-vb-libretro

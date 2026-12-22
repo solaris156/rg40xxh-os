@@ -1,0 +1,28 @@
+#!/bin/sh
+# Uśpienie urządzenia (suspend-to-RAM) po krótkim naciśnięciu POWER.
+# Blokada zapobiega wielokrotnemu wywołaniu (zdarzenie wybudzenia).
+
+LOCK=/run/rg40xxh/suspend.lock
+mkdir -p /run/rg40xxh
+if ! mkdir "$LOCK" 2>/dev/null; then
+	exit 0
+fi
+trap 'rmdir "$LOCK" 2>/dev/null' EXIT
+
+# Zapis buforów na kartę i zatrzymanie WiFi (rtl8821cs źle znosi suspend)
+sync
+WIFI_UP=0
+if pidof wpa_supplicant >/dev/null 2>&1; then
+	WIFI_UP=1
+	/etc/init.d/S35wifi stop >/dev/null 2>&1
+fi
+
+echo mem > /sys/power/state 2>/dev/null || echo freeze > /sys/power/state
+
+# Po wybudzeniu
+sleep 1
+[ "$WIFI_UP" = 1 ] && /etc/init.d/S35wifi start >/dev/null 2>&1 &
+/usr/bin/rg40xxh-hdmi hotplug
+# Krótkie opóźnienie, aby to samo naciśnięcie POWER nie uśpiło ponownie
+sleep 2
+exit 0

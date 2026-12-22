@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<!-- Reguły wyszukiwania emulatorów dla ES-DE w RG40XXH-OS.
+     RetroArch jest w /usr/bin, rdzenie libretro w /usr/lib/libretro. -->
+<ruleList>
+    <emulator name="RETROARCH">
+        <rule type="systempath">
+            <entry>retroarch</entry>
+        </rule>
+        <rule type="staticpath">
+            <entry>/usr/bin/retroarch</entry>
+        </rule>
+    </emulator>
+    <core name="RETROARCH">
+        <rule type="corepath">
+            <entry>/usr/lib/libretro</entry>
+            <entry>/userdata/system/.config/retroarch/cores</entry>
+        </rule>
+    </core>
+</ruleList>

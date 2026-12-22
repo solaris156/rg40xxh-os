@@ -1,0 +1,22 @@
+#!/bin/sh
+# Minimalny zamiennik polecenia shutdown dla BusyBox init.
+# ES-DE wywołuje "shutdown -r now" (restart) i "shutdown --poweroff now".
+# Obsługiwane: -r/--reboot, -h/-P/--poweroff/--halt; czas jest ignorowany.
+
+ACTION=poweroff
+for a in "$@"; do
+	case "$a" in
+		-r|--reboot) ACTION=reboot ;;
+		-h|-P|--poweroff|--halt) ACTION=poweroff ;;
+	esac
+done
+
+# Zatrzymanie pętli frontendu, by nie uruchomiła ES-DE ponownie
+mkdir -p /run/rg40xxh
+touch /run/rg40xxh/stop-frontend
+sync
+
+case "$ACTION" in
+	reboot) exec /sbin/reboot ;;
+	*)      exec /sbin/poweroff ;;
+esac

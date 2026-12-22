@@ -1,0 +1,36 @@
+#!/bin/sh
+# Konfiguracja sprzętu RG40XXH: governor CPU/GPU, jasność, audio (ALSA),
+# wykrywanie HDMI, wyłączenie oszczędzania energii WiFi.
+
+case "$1" in
+start)
+	mkdir -p /run/rg40xxh
+	chmod 0700 /run/rg40xxh
+
+	# CPU: schedutil (domyślnie w jądrze), GPU (Panfrost devfreq): simple_ondemand
+	for c in /sys/devices/system/cpu/cpufreq/policy*; do
+		[ -w "$c/scaling_governor" ] && echo schedutil > "$c/scaling_governor"
+	done
+	for g in /sys/class/devfreq/*.gpu; do
+		[ -w "$g/governor" ] && echo simple_ondemand > "$g/governor"
+	done
+
+	# Przywrócenie jasności z poprzedniej sesji
+	if [ -f /userdata/system/.brightness ]; then
+		for b in /sys/class/backlight/*; do
+			cat /userdata/system/.brightness > "$b/brightness" 2>/dev/null
+		done
+	fi
+
+	# Wyjście audio i obrazu wg stanu HDMI (generuje /run/rg40xxh/asound.conf)
+	/usr/bin/rg40xxh-hdmi boot
+
+	# Przywrócenie głośności
+	alsactl -f /userdata/system/.asound.state restore 2>/dev/null || \
+		/usr/bin/rg40xxh-volume set 70
+	;;
+stop)
+	alsactl -f /userdata/system/.asound.state store 2>/dev/null
+	;;
+esac
+exit 0

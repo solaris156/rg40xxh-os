@@ -1,0 +1,9 @@
+config BR2_PACKAGE_LIBRETRO_PROSYSTEM
+	bool "prosystem (Atari 7800)"
+	depends on BR2_PACKAGE_RETROARCH
+	depends on BR2_INSTALL_LIBSTDCPP
+	default y if BR2_PACKAGE_LIBRETRO_CORES_DEFAULT
+	help
+	  Rdzeń libretro: Atari 7800.
+
+	  https://github.com/libretro/prosystem-libretro

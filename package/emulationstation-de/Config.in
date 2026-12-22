@@ -1,0 +1,38 @@
+config BR2_PACKAGE_EMULATIONSTATION_DE
+	bool "emulationstation-de (ES-DE)"
+	depends on BR2_INSTALL_LIBSTDCPP
+	depends on BR2_TOOLCHAIN_GCC_AT_LEAST_11 # C++20
+	depends on BR2_TOOLCHAIN_HAS_THREADS
+	depends on BR2_USE_WCHAR
+	depends on !BR2_STATIC_LIBS
+	depends on BR2_PACKAGE_HAS_LIBGLES
+	depends on BR2_PACKAGE_HAS_LIBEGL
+	depends on BR2_PACKAGE_HAS_UDEV # sdl2 bez X11 korzysta z udev
+	select BR2_PACKAGE_SDL2
+	select BR2_PACKAGE_SDL2_KMSDRM
+	select BR2_PACKAGE_SDL2_OPENGLES
+	select BR2_PACKAGE_FFMPEG
+	select BR2_PACKAGE_FFMPEG_SWSCALE
+	select BR2_PACKAGE_FREEIMAGE
+	select BR2_PACKAGE_FREETYPE
+	select BR2_PACKAGE_HARFBUZZ
+	select BR2_PACKAGE_ICU
+	select BR2_PACKAGE_LIBCURL
+	select BR2_PACKAGE_LIBGIT2
+	select BR2_PACKAGE_PUGIXML
+	select BR2_PACKAGE_ALSA_LIB
+	select BR2_PACKAGE_BLUEZ5_UTILS
+	select BR2_PACKAGE_POPPLER
+	help
+	  ES-DE (EmulationStation Desktop Edition) - frontend do
+	  przeglądania i uruchamiania gier. Budowany z OpenGL ES 3
+	  (Panfrost), bez aktualizatora aplikacji, z opcją
+	  DEINIT_ON_LAUNCH (zwalnia KMS/DRM przy starcie gry, dzięki
+	  czemu RetroArch może przejąć ekran).
+
+	  https://es-de.org
+
+comment "emulationstation-de wymaga GCC >= 11, C++, wątków, OpenGL ES/EGL i udev"
+	depends on !BR2_INSTALL_LIBSTDCPP || !BR2_TOOLCHAIN_GCC_AT_LEAST_11 || \
+		!BR2_TOOLCHAIN_HAS_THREADS || !BR2_PACKAGE_HAS_LIBGLES || \
+		!BR2_PACKAGE_HAS_LIBEGL || !BR2_PACKAGE_HAS_UDEV

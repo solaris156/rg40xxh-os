@@ -1,0 +1,9 @@
+config BR2_PACKAGE_LIBRETRO_GPSP
+	bool "gpsp (Game Boy Advance (dynarec))"
+	depends on BR2_PACKAGE_RETROARCH
+	depends on BR2_INSTALL_LIBSTDCPP
+	default y if BR2_PACKAGE_LIBRETRO_CORES_DEFAULT
+	help
+	  Rdzeń libretro: Game Boy Advance (dynarec).
+
+	  https://github.com/libretro/gpsp

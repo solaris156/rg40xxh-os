@@ -1,0 +1,13 @@
+config BR2_PACKAGE_ROCKNIX_JOYPAD
+	bool "rocknix-joypad"
+	depends on BR2_LINUX_KERNEL
+	help
+	  Sterownik gamepada z projektu ROCKNIX (rocknix-singleadc-joypad):
+	  przyciski GPIO + dwie gałki analogowe przez multiplekser ADC.
+	  Urządzenie wejściowe nazywa się "H700 Gamepad"
+	  (vendor 0x484B, product 0x14DF).
+
+	  https://github.com/ROCKNIX/rocknix-joypad
+
+comment "rocknix-joypad wymaga jądra Linux budowanego przez Buildroot"
+	depends on !BR2_LINUX_KERNEL

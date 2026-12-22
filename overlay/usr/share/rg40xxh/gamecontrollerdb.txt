@@ -1,0 +1,5 @@
+# Mapowanie SDL dla wbudowanego pada RG40XXH (sterownik rocknix-singleadc-joypad).
+# Przyciski opisane zgodnie z nadrukiem na obudowie (układ Nintendo):
+#   A = prawy (BTN_EAST, b1), B = dolny (BTN_SOUTH, b0),
+#   X = górny (b3), Y = lewy (b2) - kolejność jak w konfiguracji ROCKNIX, MENU = guide (b10).
+190000004b480000df14000000010000,H700 Gamepad,a:b1,b:b0,x:b3,y:b2,back:b8,start:b9,guide:b10,leftshoulder:b4,rightshoulder:b5,lefttrigger:b6,righttrigger:b7,leftstick:b11,rightstick:b12,dpup:b13,dpdown:b14,dpleft:b15,dpright:b16,leftx:a0,lefty:a1,rightx:a2,righty:a3,platform:Linux,

@@ -1,0 +1,39 @@
+#!/bin/sh
+# Pętla frontendu RG40XXH-OS.
+# Uruchamia ES-DE (lub RetroArch, gdy FRONTEND=retroarch w /etc/rg40xxh.conf
+# albo /userdata/system/rg40xxh.conf). Po zakończeniu frontendu (np. restart
+# z menu ES-DE, zmiana wyjścia HDMI) uruchamia go ponownie.
+# Plik /run/rg40xxh/stop-frontend zatrzymuje pętlę (np. przed wyłączeniem).
+
+. /etc/profile.d/rg40xxh.sh
+. /etc/rg40xxh.conf
+[ -f /userdata/system/rg40xxh.conf ] && . /userdata/system/rg40xxh.conf
+
+LOGDIR=/userdata/system/logs
+mkdir -p "$LOGDIR" /run/rg40xxh
+LOG="$LOGDIR/frontend.log"
+cd "$HOME" 2>/dev/null || cd /
+
+# Kursor i komunikaty jądra na konsoli nie powinny przebijać się przez obraz
+echo 0 > /sys/class/graphics/fbcon/cursor_blink 2>/dev/null
+dmesg -n 1 2>/dev/null
+
+while [ ! -e /run/rg40xxh/stop-frontend ]; do
+	rm -f /run/rg40xxh/restart-frontend
+	# Rotacja logu (maks. ~512 KiB)
+	[ -f "$LOG" ] && [ "$(wc -c < "$LOG")" -gt 524288 ] && mv -f "$LOG" "$LOG.old"
+	echo "=== $(date) start: ${FRONTEND:-es-de} ===" >> "$LOG"
+	case "${FRONTEND:-es-de}" in
+		retroarch)
+			retroarch --menu --config "$HOME/.config/retroarch/retroarch.cfg" >> "$LOG" 2>&1
+			;;
+		*)
+			es-de --no-splash >> "$LOG" 2>&1
+			;;
+	esac
+	RC=$?
+	echo "=== $(date) koniec (kod $RC) ===" >> "$LOG"
+	# Zabezpieczenie przed szybką pętlą przy awarii
+	sleep 1
+done
+exit 0

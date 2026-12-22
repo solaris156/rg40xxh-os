@@ -1,0 +1,10 @@
+config BR2_PACKAGE_LIBRETRO_PPSSPP
+	bool "ppsspp (Sony PSP)"
+	depends on BR2_PACKAGE_RETROARCH
+	depends on BR2_INSTALL_LIBSTDCPP
+	depends on BR2_PACKAGE_HAS_LIBGLES
+	depends on BR2_TOOLCHAIN_GCC_AT_LEAST_9
+	help
+	  Rdzeń libretro: Sony PSP.
+
+	  https://github.com/hrydgard/ppsspp

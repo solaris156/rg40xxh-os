@@ -1,0 +1,9 @@
+config BR2_PACKAGE_LIBRETRO_PICODRIVE
+	bool "picodrive (Sega 32X / MD / MS)"
+	depends on BR2_PACKAGE_RETROARCH
+	depends on BR2_INSTALL_LIBSTDCPP
+	default y if BR2_PACKAGE_LIBRETRO_CORES_DEFAULT
+	help
+	  Rdzeń libretro: Sega 32X / MD / MS.
+
+	  https://github.com/libretro/picodrive

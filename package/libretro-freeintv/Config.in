@@ -1,0 +1,8 @@
+config BR2_PACKAGE_LIBRETRO_FREEINTV
+	bool "freeintv (Mattel Intellivision)"
+	depends on BR2_PACKAGE_RETROARCH
+	depends on BR2_INSTALL_LIBSTDCPP
+	help
+	  Rdzeń libretro: Mattel Intellivision.
+
+	  https://github.com/libretro/FreeIntv

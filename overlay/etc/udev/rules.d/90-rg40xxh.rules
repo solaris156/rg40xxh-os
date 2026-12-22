@@ -1,0 +1,14 @@
+# Reguły udev dla RG40XXH (część na podstawie ROCKNIX devices/H700/filesystem)
+
+# WiFi RTL8821CS: wyłączenie oszczędzania energii (mniejsze opóźnienia, stabilność)
+ACTION=="add", SUBSYSTEM=="net", KERNEL=="wlan*", RUN+="/usr/sbin/iw dev %k set power_save off"
+
+# GPU Mali-G31 (Panfrost): governor devfreq po załadowaniu sterownika
+ACTION=="add", SUBSYSTEM=="devfreq", KERNEL=="1800000.gpu", ATTR{governor}="simple_ondemand"
+
+# Podłączenie / odłączenie HDMI: przełączenie obrazu i dźwięku
+ACTION=="change", SUBSYSTEM=="drm", KERNEL=="card[0-9]", RUN+="/usr/bin/rg40xxh-hdmi hotplug"
+
+# Uprawnienia dla urządzeń wejściowych i uinput (gptokeyb z PortMastera)
+KERNEL=="uinput", MODE="0666"
+SUBSYSTEM=="input", KERNEL=="event*", MODE="0666"

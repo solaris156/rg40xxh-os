@@ -1,0 +1,8 @@
+config BR2_PACKAGE_LIBRETRO_VECX
+	bool "vecx (Vectrex)"
+	depends on BR2_PACKAGE_RETROARCH
+	depends on BR2_INSTALL_LIBSTDCPP
+	help
+	  Rdzeń libretro: Vectrex.
+
+	  https://github.com/libretro/libretro-vecx

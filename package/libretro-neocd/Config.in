@@ -1,0 +1,8 @@
+config BR2_PACKAGE_LIBRETRO_NEOCD
+	bool "neocd (Neo Geo CD)"
+	depends on BR2_PACKAGE_RETROARCH
+	depends on BR2_INSTALL_LIBSTDCPP
+	help
+	  Rdzeń libretro: Neo Geo CD.
+
+	  https://github.com/libretro/neocd_libretro

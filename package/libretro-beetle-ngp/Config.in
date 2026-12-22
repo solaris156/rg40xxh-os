@@ -1,0 +1,9 @@
+config BR2_PACKAGE_LIBRETRO_BEETLE_NGP
+	bool "mednafen_ngp (Neo Geo Pocket / Color)"
+	depends on BR2_PACKAGE_RETROARCH
+	depends on BR2_INSTALL_LIBSTDCPP
+	default y if BR2_PACKAGE_LIBRETRO_CORES_DEFAULT
+	help
+	  Rdzeń libretro: Neo Geo Pocket / Color.
+
+	  https://github.com/libretro/beetle-ngp-libretro

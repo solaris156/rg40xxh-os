@@ -1,0 +1,21 @@
+#!/bin/sh
+# Start frontendu (ES-DE) oraz demona skrótów klawiszowych.
+
+case "$1" in
+start)
+	/usr/bin/rg40xxh-hotkeyd >/dev/null 2>&1 &
+	echo $! > /run/rg40xxh-hotkeyd.pid
+	# Frontend w pętli na tty1; log w /userdata/system/logs/frontend.log
+	start-stop-daemon -S -b -m -p /run/rg40xxh-frontend.pid \
+		-x /usr/bin/rg40xxh-frontend
+	;;
+stop)
+	start-stop-daemon -K -p /run/rg40xxh-frontend.pid 2>/dev/null
+	killall -q es-de retroarch
+	[ -f /run/rg40xxh-hotkeyd.pid ] && kill "$(cat /run/rg40xxh-hotkeyd.pid)" 2>/dev/null
+	;;
+restart)
+	"$0" stop; sleep 1; "$0" start
+	;;
+esac
+exit 0

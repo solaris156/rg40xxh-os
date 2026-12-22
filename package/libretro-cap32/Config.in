@@ -1,0 +1,8 @@
+config BR2_PACKAGE_LIBRETRO_CAP32
+	bool "cap32 (Amstrad CPC)"
+	depends on BR2_PACKAGE_RETROARCH
+	depends on BR2_INSTALL_LIBSTDCPP
+	help
+	  Rdzeń libretro: Amstrad CPC.
+
+	  https://github.com/libretro/libretro-cap32

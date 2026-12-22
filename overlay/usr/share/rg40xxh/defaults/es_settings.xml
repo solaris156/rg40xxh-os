@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<!-- Domyślne ustawienia ES-DE dla RG40XXH-OS (640x480, 1 GB RAM).
+     Kopiowane przy pierwszym starcie do /userdata/system/ES-DE/settings/. -->
+<string name="ROMDirectory" value="/userdata/roms" />
+<string name="MediaDirectory" value="/userdata/system/ES-DE/downloaded_media" />
+<string name="Theme" value="linear-es-de" />
+<string name="ThemeVariant" value="" />
+<string name="ApplicationLanguage" value="pl_PL" />
+<string name="UIMode" value="full" />
+<string name="InputControllerType" value="xbox" />
+<bool name="InputOnlyFirstController" value="false" />
+<bool name="InputSwapButtons" value="false" />
+<int name="MaxVRAM" value="128" />
+<bool name="SplashScreen" value="false" />
+<bool name="ShowQuitMenu" value="true" />
+<bool name="RunInBackground" value="false" />
+<string name="ScreensaverType" value="dim" />
+<int name="ScreensaverTimer" value="300000" />
+<bool name="ThemeVideos" value="false" />
+<bool name="VideoPlayer" value="true" />
+<bool name="CustomEventScripts" value="true" />
+<bool name="ScraperRegionFallback" value="true" />
+<string name="SaveGamelistsMode" value="onexit" />

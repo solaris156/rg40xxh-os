@@ -1,0 +1,9 @@
+config BR2_PACKAGE_LIBRETRO_FCEUMM
+	bool "fceumm (Nintendo NES / Famicom)"
+	depends on BR2_PACKAGE_RETROARCH
+	depends on BR2_INSTALL_LIBSTDCPP
+	default y if BR2_PACKAGE_LIBRETRO_CORES_DEFAULT
+	help
+	  Rdzeń libretro: Nintendo NES / Famicom.
+
+	  https://github.com/libretro/libretro-fceumm

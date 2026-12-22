@@ -1,0 +1,8 @@
+config BR2_PACKAGE_LIBRETRO_ATARI800
+	bool "atari800 (Atari 5200 / 800 / XL / XE)"
+	depends on BR2_PACKAGE_RETROARCH
+	depends on BR2_INSTALL_LIBSTDCPP
+	help
+	  Rdzeń libretro: Atari 5200 / 800 / XL / XE.
+
+	  https://github.com/libretro/libretro-atari800

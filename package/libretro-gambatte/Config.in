@@ -1,0 +1,9 @@
+config BR2_PACKAGE_LIBRETRO_GAMBATTE
+	bool "gambatte (Game Boy / Game Boy Color)"
+	depends on BR2_PACKAGE_RETROARCH
+	depends on BR2_INSTALL_LIBSTDCPP
+	default y if BR2_PACKAGE_LIBRETRO_CORES_DEFAULT
+	help
+	  Rdzeń libretro: Game Boy / Game Boy Color.
+
+	  https://github.com/libretro/gambatte-libretro

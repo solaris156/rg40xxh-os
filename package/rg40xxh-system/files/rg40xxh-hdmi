@@ -1,0 +1,95 @@
+#!/bin/sh
+# Obsługa wyjścia HDMI.
+# Użycie: rg40xxh-hdmi boot|hotplug|status
+#  - status : wypisuje "connected" lub "disconnected"
+#  - boot   : ustawia kartę audio i podświetlenie wg stanu HDMI (bez restartu)
+#  - hotplug: wywoływane przez udev przy zmianie stanu złącza; przełącza audio
+#             i restartuje frontend (ES-DE), o ile nie trwa gra w RetroArch
+#             (RetroArch sam obsługuje zmianę trybu przy następnym starcie).
+
+RUN=/run/rg40xxh
+mkdir -p "$RUN"
+
+hdmi_status() {
+        for s in /sys/class/drm/card*-HDMI-A-*/status; do
+                [ -r "$s" ] || continue
+                if [ "$(cat "$s")" = "connected" ]; then
+                        echo connected
+                        return 0
+                fi
+        done
+        echo disconnected
+        return 1
+}
+
+# Numer karty ALSA, której nazwa zawiera podany wzorzec
+find_card() {
+        awk -v pat="$1" '/^ *[0-9]+ \[/ { if (tolower($0) ~ pat) { print $1; exit } }' /proc/asound/cards
+}
+
+apply() {
+        if [ "$(hdmi_status)" = "connected" ]; then
+                CARD=$(find_card "hdmi")
+                # Wygaszenie panelu LCD - obraz idzie tylko na HDMI
+                for b in /sys/class/backlight/*; do echo 1 > "$b/bl_power" 2>/dev/null; done
+                echo hdmi > "$RUN/output"
+        else
+                CARD=$(find_card "codec|audiocodec|h616|sun")
+                for b in /sys/class/backlight/*; do echo 0 > "$b/bl_power" 2>/dev/null; done
+                echo lcd > "$RUN/output"
+        fi
+        CARD=${CARD:-0}
+        echo "$CARD" > "$RUN/audio-card"
+
+        # Domyślne urządzenie ALSA z programowym miksowaniem (dmix) - /etc/asound.conf
+        # jest dowiązaniem do tego pliku.
+        cat > "$RUN/asound.conf.tmp" <<EOF
+# Wygenerowane przez rg40xxh-hdmi - nie edytować
+pcm.!default {
+        type plug
+        slave.pcm "rgdmix"
+}
+pcm.rgdmix {
+        type dmix
+        ipc_key 4040
+        ipc_perm 0666
+        slave {
+                pcm "hw:${CARD},0"
+                period_time 0
+                period_size 512
+                buffer_size 2048
+                rate 48000
+        }
+}
+ctl.!default {
+        type hw
+        card ${CARD}
+}
+EOF
+        mv -f "$RUN/asound.conf.tmp" "$RUN/asound.conf"
+        chmod 0644 "$RUN/asound.conf"
+}
+
+case "$1" in
+        status)
+                hdmi_status
+                ;;
+        boot)
+                apply
+                ;;
+        hotplug)
+                OLD=$(cat "$RUN/output" 2>/dev/null)
+                apply
+                NEW=$(cat "$RUN/output")
+                if [ "$OLD" != "$NEW" ] && ! pidof retroarch >/dev/null 2>&1; then
+                        # Frontend zostanie uruchomiony ponownie przez pętlę rg40xxh-frontend
+                        touch "$RUN/restart-frontend"
+                        killall -q es-de
+                fi
+                ;;
+        *)
+                echo "Użycie: $0 boot|hotplug|status" >&2
+                exit 1
+                ;;
+esac
+exit 0

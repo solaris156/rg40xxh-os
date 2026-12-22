@@ -1,0 +1,100 @@
+#!/bin/sh
+# Pierwszy start RG40XXH-OS:
+#  1. utworzenie partycji danych (p3) na całym wolnym miejscu karty SD,
+#  2. sformatowanie jej (exFAT, etykieta ROMS),
+#  3. montowanie w /userdata i utworzenie struktury katalogów,
+#  4. skopiowanie domyślnych konfiguracji (ES-DE, RetroArch, WiFi),
+#  5. instalacja PortMastera.
+# Kolejne starty wykonują tylko montowanie i uzupełnianie brakujących plików.
+
+. /etc/rg40xxh.conf
+
+log() { echo "firstboot: $*"; echo "firstboot: $*" > /dev/kmsg 2>/dev/null; }
+
+# Urządzenie z partycją root -> dysk (np. /dev/mmcblk0p2 -> /dev/mmcblk0)
+ROOTPART=$(findfs PARTUUID=52473430-02 2>/dev/null)
+[ -b "$ROOTPART" ] || ROOTPART=$(awk '$2=="/" {print $1}' /proc/mounts | tail -n1)
+case "$ROOTPART" in
+	/dev/mmcblk*p[0-9]*) DISK=${ROOTPART%p[0-9]*}; P=p ;;
+	/dev/sd[a-z][0-9]*)  DISK=${ROOTPART%%[0-9]*}; P= ;;
+	*) DISK=/dev/mmcblk0; P=p ;;
+esac
+DATAPART=${DISK}${P}3
+
+if [ ! -b "$DATAPART" ]; then
+	log "tworzenie partycji danych na $DISK"
+	# Partycja od końca rootfs do końca karty, typ 0x07 (exFAT/NTFS)
+	echo ",,7" | sfdisk --no-reread --append "$DISK" >/dev/null 2>&1 || \
+		{ log "sfdisk nie powiódł się"; exit 1; }
+	partx -a "$DISK" 2>/dev/null || blockdev --rereadpt "$DISK" 2>/dev/null
+	udevadm settle 2>/dev/null
+	sleep 1
+	[ -b "$DATAPART" ] || { log "brak $DATAPART po partycjonowaniu"; exit 1; }
+	NEWFS=1
+fi
+
+if [ -n "$NEWFS" ] || ! blkid "$DATAPART" | grep -q 'TYPE='; then
+	log "formatowanie $DATAPART ($DATA_FS)"
+	case "$DATA_FS" in
+		ext4) mkfs.ext4 -q -F -L "$DATA_LABEL" "$DATAPART" ;;
+		*)    mkfs.exfat -L "$DATA_LABEL" "$DATAPART" >/dev/null ;;
+	esac || { log "formatowanie nie powiodło się"; exit 1; }
+fi
+
+mkdir -p /userdata
+if ! mountpoint -q /userdata; then
+	FSTYPE=$(blkid -o value -s TYPE "$DATAPART")
+	case "$FSTYPE" in
+		exfat|vfat)
+			OPTS="rw,noatime,uid=0,gid=0,umask=000,iocharset=utf8"
+			fsck.exfat -p "$DATAPART" >/dev/null 2>&1
+			;;
+		*)
+			OPTS="rw,noatime"
+			;;
+	esac
+	mount -t "$FSTYPE" -o "$OPTS" "$DATAPART" /userdata || \
+		{ log "nie można zamontować $DATAPART"; exit 1; }
+fi
+
+# Struktura katalogów
+D=/usr/share/rg40xxh/defaults
+mkdir -p /userdata/roms/ports /userdata/bios /userdata/saves /userdata/states \
+	/userdata/screenshots /userdata/system/logs /userdata/system/wifi \
+	/userdata/system/.config/retroarch /userdata/system/ES-DE/settings \
+	/userdata/system/ES-DE/custom_systems /userdata/system/ES-DE/scripts
+while read -r sys; do
+	case "$sys" in ''|'#'*) continue ;; esac
+	mkdir -p "/userdata/roms/$sys"
+done < $D/rom-dirs.txt
+
+# Domyślne konfiguracje (kopiowane tylko gdy brak - nie nadpisujemy zmian użytkownika)
+cp_def() { [ -e "$2" ] || cp -a "$1" "$2"; }
+cp_def $D/retroarch.cfg /userdata/system/.config/retroarch/retroarch.cfg
+cp_def $D/es_settings.xml /userdata/system/ES-DE/settings/es_settings.xml
+cp_def $D/es_input.xml /userdata/system/ES-DE/settings/es_input.xml
+cp_def $D/es_find_rules.xml /userdata/system/ES-DE/custom_systems/es_find_rules.xml
+cp_def $D/wpa_supplicant.conf /userdata/system/wifi/wpa_supplicant.conf
+cp_def $D/rg40xxh.conf /userdata/system/rg40xxh.conf
+if [ ! -d /userdata/system/ES-DE/scripts/game-start ]; then
+	cp -a $D/es-scripts/. /userdata/system/ES-DE/scripts/
+fi
+
+# Skrót "Aktualizacja systemu" w systemie Ports (ES-DE) - wywołuje OTA
+UPD="/userdata/roms/ports/Aktualizacja systemu.sh"
+if [ ! -e "$UPD" ]; then
+	cat > "$UPD" <<'EOS'
+#!/bin/sh
+# Aktualizacja OTA RG40XXH-OS (rg40xxh-update); kod 187 = sukces -> restart
+/usr/bin/rg40xxh-update install > /dev/tty1 2>&1
+[ $? -eq 187 ] && { sleep 3; /usr/sbin/shutdown -r now; }
+exit 0
+EOS
+	chmod +x "$UPD" 2>/dev/null
+fi
+
+# PortMaster (rozpakowanie przy pierwszym starcie i po aktualizacji OTA)
+[ -x /usr/bin/portmaster-install ] && /usr/bin/portmaster-install
+
+sync
+exit 0
