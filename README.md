@@ -40,6 +40,23 @@ sudo apt install build-essential gcc g++ make git wget cpio unzip rsync bc \
 
 ## Budowanie
 
+### Debian / Ubuntu – skrypt (zalecane)
+
+```
+git clone https://github.com/solaris156/rg40xxh-os.git
+cd rg40xxh-os
+./scripts/build-debian.sh
+```
+
+Skrypt instaluje pakiety hosta (apt przez sudo), pobiera Buildroot 2026.11
+(z weryfikacją SHA256), dobiera liczbę zadań do ilości RAM i buduje obraz w
+`~/rg40xxh-build/output/images/`. Przerwanie: Ctrl+C, wznowienie: to samo
+polecenie. Opcje: `./scripts/build-debian.sh --help` (m.in. `-j N`,
+`--download-only`, `--menuconfig`, `--clean`). Wymagania: ok. 80 GB wolnego
+miejsca, min. 8 GiB RAM (zalecane 16 GiB), uruchamianie jako zwykły użytkownik.
+
+### Ręcznie
+
 ```
 wget https://buildroot.org/downloads/buildroot-2026.11.tar.xz
 tar xf buildroot-2026.11.tar.xz
