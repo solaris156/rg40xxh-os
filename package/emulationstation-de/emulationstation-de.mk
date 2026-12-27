@@ -38,5 +38,9 @@ define EMULATIONSTATION_DE_REMOVE_DESKTOP_FILES
 		$(TARGET_DIR)/usr/share/man/man6/es-de.6.gz
 endef
 EMULATIONSTATION_DE_POST_INSTALL_TARGET_HOOKS += EMULATIONSTATION_DE_REMOVE_DESKTOP_FILES
-
+# ldd hosta nie czyta bibliotek ARM64 (kompilacja skrośna)
+define EMULATIONSTATION_DE_FIX_POPPLER
+    $(SED) '/GET_PREREQUISITES(/d' $(@D)/CMake/Packages/FindPoppler.cmake
+endef
+EMULATIONSTATION_DE_POST_PATCH_HOOKS += EMULATIONSTATION_DE_FIX_POPPLER
 $(eval $(cmake-package))
