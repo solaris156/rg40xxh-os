@@ -1,0 +1,14 @@
+config BR2_PACKAGE_FREEIMAGE
+	bool "freeimage"
+	depends on BR2_INSTALL_LIBSTDCPP
+	depends on BR2_USE_WCHAR
+	help
+	  FreeImage - biblioteka obsługi formatów graficznych (PNG, JPEG,
+	  TIFF, WebP, ...). Wymagana przez EmulationStation-DE.
+	  Pakiet został usunięty z głównego Buildroot, więc utrzymujemy
+	  go w drzewie zewnętrznym.
+
+	  https://freeimage.sourceforge.io
+
+comment "freeimage wymaga toolchainu z C++ i wchar"
+	depends on !BR2_INSTALL_LIBSTDCPP || !BR2_USE_WCHAR

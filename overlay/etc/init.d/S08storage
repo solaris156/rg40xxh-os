@@ -1,0 +1,15 @@
+#!/bin/sh
+# Partycja danych (ROMy, zapisy, konfiguracja użytkownika).
+# Przy pierwszym starcie tworzy partycję nr 3 na całym wolnym miejscu karty
+# i formatuje ją (domyślnie exFAT - czytelny w Windows/macOS/Linux).
+
+case "$1" in
+start)
+	/usr/bin/rg40xxh-firstboot || echo "S08storage: błąd przygotowania partycji danych" > /dev/kmsg
+	;;
+stop)
+	sync
+	umount /userdata 2>/dev/null
+	;;
+esac
+exit 0

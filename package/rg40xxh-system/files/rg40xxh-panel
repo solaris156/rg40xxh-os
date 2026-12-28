@@ -1,0 +1,23 @@
+#!/bin/sh
+# Wybór wariantu panelu LCD (zmienia FDT w /boot/extlinux/extlinux.conf).
+# Użycie: rg40xxh-panel v1|v2|status   (wymaga restartu)
+
+CONF=/boot/extlinux/extlinux.conf
+V1=/sun50i-h700-anbernic-rg40xx-h.dtb
+V2=/sun50i-h700-anbernic-rg40xx-h-v2-panel.dtb
+
+case "$1" in
+	v1) DTB=$V1 ;;
+	v2) DTB=$V2 ;;
+	status)
+		grep -q 'v2-panel' "$CONF" && echo v2 || echo v1
+		exit 0
+		;;
+	*) echo "Użycie: $0 v1|v2|status" >&2; exit 1 ;;
+esac
+
+mount -o remount,rw /boot || exit 1
+sed -i "s|^\( *FDT \).*|\1${DTB}|" "$CONF"
+sync
+mount -o remount,ro /boot
+echo "Ustawiono panel $1 - uruchom urządzenie ponownie."

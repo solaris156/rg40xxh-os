@@ -1,0 +1,9 @@
+config BR2_PACKAGE_LIBRETRO_BEETLE_WSWAN
+	bool "mednafen_wswan (WonderSwan / WonderSwan Color)"
+	depends on BR2_PACKAGE_RETROARCH
+	depends on BR2_INSTALL_LIBSTDCPP
+	default y if BR2_PACKAGE_LIBRETRO_CORES_DEFAULT
+	help
+	  Rdzeń libretro: WonderSwan / WonderSwan Color.
+
+	  https://github.com/libretro/beetle-wswan-libretro

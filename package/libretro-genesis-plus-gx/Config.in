@@ -1,0 +1,9 @@
+config BR2_PACKAGE_LIBRETRO_GENESIS_PLUS_GX
+	bool "genesis_plus_gx (Sega MD / MS / GG / SG-1000 / Mega CD)"
+	depends on BR2_PACKAGE_RETROARCH
+	depends on BR2_INSTALL_LIBSTDCPP
+	default y if BR2_PACKAGE_LIBRETRO_CORES_DEFAULT
+	help
+	  Rdzeń libretro: Sega MD / MS / GG / SG-1000 / Mega CD.
+
+	  https://github.com/libretro/Genesis-Plus-GX

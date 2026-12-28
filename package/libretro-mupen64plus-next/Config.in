@@ -1,0 +1,10 @@
+config BR2_PACKAGE_LIBRETRO_MUPEN64PLUS_NEXT
+	bool "mupen64plus_next (Nintendo 64)"
+	depends on BR2_PACKAGE_RETROARCH
+	depends on BR2_INSTALL_LIBSTDCPP
+	depends on BR2_PACKAGE_HAS_LIBGLES
+	default y if BR2_PACKAGE_LIBRETRO_CORES_DEFAULT
+	help
+	  Rdzeń libretro: Nintendo 64.
+
+	  https://github.com/libretro/mupen64plus-libretro-nx

@@ -1,0 +1,21 @@
+config BR2_PACKAGE_PORTMASTER
+	bool "portmaster"
+	depends on BR2_PACKAGE_PYTHON3
+	depends on BR2_PACKAGE_BASH
+	select BR2_PACKAGE_PYTHON3_SSL
+	select BR2_PACKAGE_PYTHON3_ZLIB
+	select BR2_PACKAGE_PYTHON3_SQLITE
+	select BR2_PACKAGE_UNZIP
+	select BR2_PACKAGE_LIBCURL_CURL
+	help
+	  PortMaster - menedżer portów gier PC/natywnych na urządzenia
+	  przenośne. Archiwum PortMaster.zip jest instalowane w
+	  /usr/share/portmaster, a przy pierwszym uruchomieniu systemu
+	  rozpakowywane do /roms/ports/PortMaster (domyślna lokalizacja
+	  rozpoznawana przez control.txt PortMastera). Dalsze
+	  aktualizacje PortMaster wykonuje samodzielnie.
+
+	  https://portmaster.games
+
+comment "portmaster wymaga python3 i bash"
+	depends on !BR2_PACKAGE_PYTHON3 || !BR2_PACKAGE_BASH

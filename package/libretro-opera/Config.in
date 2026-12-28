@@ -1,0 +1,8 @@
+config BR2_PACKAGE_LIBRETRO_OPERA
+	bool "opera (3DO)"
+	depends on BR2_PACKAGE_RETROARCH
+	depends on BR2_INSTALL_LIBSTDCPP
+	help
+	  Rdzeń libretro: 3DO.
+
+	  https://github.com/libretro/opera-libretro

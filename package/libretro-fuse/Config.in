@@ -1,0 +1,8 @@
+config BR2_PACKAGE_LIBRETRO_FUSE
+	bool "fuse (ZX Spectrum)"
+	depends on BR2_PACKAGE_RETROARCH
+	depends on BR2_INSTALL_LIBSTDCPP
+	help
+	  Rdzeń libretro: ZX Spectrum.
+
+	  https://github.com/libretro/fuse-libretro

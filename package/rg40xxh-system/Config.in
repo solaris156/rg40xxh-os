@@ -1,0 +1,31 @@
+config BR2_PACKAGE_RG40XXH_SYSTEM
+	bool "rg40xxh-system"
+	depends on BR2_USE_MMU
+	depends on BR2_TOOLCHAIN_HAS_THREADS # alsa-utils
+	depends on BR2_USE_WCHAR # util-linux, exfatprogs
+	depends on BR2_PACKAGE_HAS_UDEV
+	select BR2_PACKAGE_ALSA_UTILS
+	select BR2_PACKAGE_ALSA_UTILS_AMIXER
+	select BR2_PACKAGE_ALSA_UTILS_ALSACTL
+	select BR2_PACKAGE_UTIL_LINUX
+	select BR2_PACKAGE_UTIL_LINUX_BINARIES # sfdisk, blkid, findfs
+	select BR2_PACKAGE_UTIL_LINUX_PARTX
+	select BR2_PACKAGE_UTIL_LINUX_MOUNTPOINT
+	select BR2_PACKAGE_EXFATPROGS
+	select BR2_PACKAGE_E2FSPROGS
+	select BR2_PACKAGE_E2FSPROGS_RESIZE2FS
+	select BR2_PACKAGE_LIBCURL
+	select BR2_PACKAGE_LIBCURL_CURL # OTA
+	select BR2_PACKAGE_TAR # OTA (--unlink-first)
+	select BR2_PACKAGE_XZ # OTA
+	select BR2_PACKAGE_UNZIP # PortMaster
+	help
+	  Pakiet systemowy RG40XXH-OS: demon skrótów klawiszowych
+	  (rg40xxh-hotkeyd), pierwszy start i partycja danych,
+	  regulacja głośności, obsługa HDMI, uśpienie, aktualizacje OTA
+	  (rg40xxh-update) oraz pętla frontendu (ES-DE/RetroArch).
+
+comment "rg40xxh-system wymaga udev, wątków i wchar w toolchainie"
+	depends on BR2_USE_MMU
+	depends on !BR2_TOOLCHAIN_HAS_THREADS || !BR2_USE_WCHAR || \
+		!BR2_PACKAGE_HAS_UDEV

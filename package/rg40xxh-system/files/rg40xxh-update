@@ -1,0 +1,159 @@
+#!/bin/bash
+# =============================================================================
+# rg40xxh-update - aktualizacja OTA RG40XXH-OS (wzorowana na dArkOS)
+#
+# Przebieg (jak w dArkOS: test łączności -> porównanie wersji -> pobranie ->
+# weryfikacja -> instalacja -> kod 187 = sukces):
+#   1. test łączności: pobranie "$OTA_URL/LICENSE",
+#   2. pobranie "$OTA_URL/latest.txt" (format KLUCZ=WARTOŚĆ):
+#        VERSION=20261222
+#        FILE=rg40xxh-os-update-20261222.tar.xz
+#        SHA256=<suma sha256 pliku FILE>
+#        MIN_VERSION=20260101     (opcjonalnie: minimalna wersja bazowa)
+#   3. porównanie VERSION z RG40XXH_OS_VERSION z /etc/rg40xxh-release,
+#   4. pobranie paczki do /userdata/system/update i weryfikacja sha256,
+#   5. rozpakowanie: katalog rootfs/ nakładany na "/", boot/ na "/boot",
+#      opcjonalny skrypt update.sh uruchamiany po nałożeniu plików,
+#   6. ponowna instalacja PortMastera, sync, kod wyjścia 187.
+#
+# Użycie: rg40xxh-update [check|install] [--force]
+#   check   - tylko sprawdza, czy jest nowsza wersja (kod 0 = jest, 1 = brak)
+#   install - (domyślnie) pobiera i instaluje aktualizację
+# Log: /userdata/system/logs/update.log
+# =============================================================================
+
+set -o pipefail
+
+. /etc/rg40xxh.conf
+[ -f /userdata/system/rg40xxh.conf ] && . /userdata/system/rg40xxh.conf
+. /etc/rg40xxh-release
+
+MODE=install
+FORCE=0
+for a in "$@"; do
+        case "$a" in
+                check) MODE=check ;;
+                install) MODE=install ;;
+                --force) FORCE=1 ;;
+                *) echo "Użycie: $0 [check|install] [--force]" >&2; exit 2 ;;
+        esac
+done
+
+WORK=/userdata/system/update
+LOGDIR=/userdata/system/logs
+LOG=$LOGDIR/update.log
+LOCK=/run/rg40xxh/update.lock
+mkdir -p "$WORK" "$LOGDIR" /run/rg40xxh
+
+log() { echo "$(date '+%F %T') $*" | tee -a "$LOG"; }
+die() { log "BŁĄD: $*"; cleanup; exit 1; }
+cleanup() {
+        rm -rf "$WORK/stage"
+        mountpoint -q /boot && mount -o remount,ro /boot 2>/dev/null
+        rmdir "$LOCK" 2>/dev/null
+}
+
+mkdir "$LOCK" 2>/dev/null || { echo "Aktualizacja już trwa." >&2; exit 1; }
+trap 'cleanup' INT TERM
+
+[ -n "$OTA_URL" ] || die "brak OTA_URL w /etc/rg40xxh.conf"
+CURL="curl -fsSL --connect-timeout 10 --retry 2"
+
+# --- 1. Test łączności --------------------------------------------------------
+log "Sprawdzanie łączności z $OTA_URL"
+$CURL -o /dev/null "$OTA_URL/LICENSE" || die "brak połączenia z serwerem aktualizacji"
+
+# --- 2. Informacja o najnowszej wersji -----------------------------------------
+$CURL -o "$WORK/latest.txt" "$OTA_URL/latest.txt" || die "nie można pobrać latest.txt"
+# Wczytujemy tylko oczekiwane klucze (bez wykonywania zawartości pliku)
+get_key() { sed -n "s/^$1=\([A-Za-z0-9._-]*\)\$/\1/p" "$WORK/latest.txt" | head -n1; }
+NEW_VERSION=$(get_key VERSION)
+NEW_FILE=$(get_key FILE)
+NEW_SHA=$(get_key SHA256)
+MIN_VERSION=$(get_key MIN_VERSION)
+[ -n "$NEW_VERSION" ] && [ -n "$NEW_FILE" ] && [ -n "$NEW_SHA" ] || die "niepoprawny latest.txt"
+
+CUR_VERSION=${RG40XXH_OS_VERSION:-0}
+log "Wersja zainstalowana: $CUR_VERSION, dostępna: $NEW_VERSION"
+
+# --- 3. Porównanie wersji (format RRRRMMDD[.N], porównanie numeryczne części) ---
+newer() {
+        awk -v a="$1" -v b="$2" 'BEGIN {
+                na = split(a, x, "."); nb = split(b, y, ".")
+                n = (na > nb) ? na : nb
+                for (i = 1; i <= n; i++) {
+                        if (x[i] + 0 > y[i] + 0) exit 0
+                        if (x[i] + 0 < y[i] + 0) exit 1
+                }
+                exit 1
+        }'
+}
+if ! newer "$NEW_VERSION" "$CUR_VERSION" && [ "$FORCE" != 1 ]; then
+        log "System jest aktualny."
+        cleanup; exit 1
+fi
+if [ "$MODE" = check ]; then
+        log "Dostępna aktualizacja: $NEW_VERSION"
+        cleanup; exit 0
+fi
+if [ -n "$MIN_VERSION" ] && newer "$MIN_VERSION" "$CUR_VERSION"; then
+        die "aktualizacja wymaga co najmniej wersji $MIN_VERSION - wgraj pełny obraz"
+fi
+
+# --- 4. Pobranie i weryfikacja --------------------------------------------------
+PKG="$WORK/$NEW_FILE"
+if [ ! -f "$PKG" ] || ! echo "$NEW_SHA  $PKG" | sha256sum -c - >/dev/null 2>&1; then
+        log "Pobieranie $NEW_FILE"
+        $CURL -C - -o "$PKG" "$OTA_URL/$NEW_FILE" || \
+                $CURL -o "$PKG" "$OTA_URL/$NEW_FILE" || die "pobieranie nie powiodło się"
+fi
+echo "$NEW_SHA  $PKG" | sha256sum -c - >/dev/null 2>&1 || { rm -f "$PKG"; die "niezgodna suma sha256"; }
+log "Suma sha256 poprawna"
+
+# --- 5. Instalacja ------------------------------------------------------------
+rm -rf "$WORK/stage"; mkdir -p "$WORK/stage"
+tar -xJf "$PKG" -C "$WORK/stage" || die "uszkodzona paczka"
+
+# Wolne miejsce na rootfs (z zapasem 32 MiB)
+NEED=$(du -sk "$WORK/stage/rootfs" 2>/dev/null | awk '{print $1}')
+FREE=$(df -k / | awk 'NR==2 {print $4}')
+[ -z "$NEED" ] || [ "$FREE" -gt $((NEED / 2 + 32768)) ] || die "za mało miejsca na partycji systemowej"
+
+# Zatrzymanie emulatorów (frontend zostaje - komunikat w ES-DE)
+/usr/bin/rg40xxh-killemu >/dev/null 2>&1
+
+mount -o remount,rw / 2>/dev/null
+if [ -d "$WORK/stage/boot" ]; then
+        log "Aktualizacja partycji BOOT"
+        mount -o remount,rw /boot || die "nie można zamontować /boot do zapisu"
+        # Kopia zapasowa jądra i DTB (przywracana ręcznie w razie problemów)
+        mkdir -p /boot/backup
+        cp -f /boot/Image /boot/*.dtb /boot/backup/ 2>/dev/null
+        cp -rf "$WORK/stage/boot/." /boot/ || die "błąd zapisu /boot"
+        sync
+        mount -o remount,ro /boot
+fi
+if [ -d "$WORK/stage/rootfs" ]; then
+        log "Nakładanie plików systemowych"
+        # --unlink-first: działające pliki wykonywalne są podmieniane bezpiecznie
+        tar -C "$WORK/stage/rootfs" -cf - . | tar -C / --unlink-first -xpf - || die "błąd nakładania rootfs"
+        # Lista plików usuniętych w nowej wersji
+        if [ -f "$WORK/stage/removed.txt" ]; then
+                while read -r f; do
+                        case "$f" in /usr/*|/etc/*|/lib/*|/opt/*) rm -rf "$f" ;; esac
+                done < "$WORK/stage/removed.txt"
+        fi
+fi
+if [ -f "$WORK/stage/update.sh" ]; then
+        log "Uruchamianie update.sh"
+        bash "$WORK/stage/update.sh" >> "$LOG" 2>&1 || die "update.sh zakończony błędem"
+fi
+
+# --- 6. Zakończenie -------------------------------------------------------------
+[ -x /usr/bin/portmaster-install ] && /usr/bin/portmaster-install --update >> "$LOG" 2>&1
+rm -f "$PKG"
+sync
+log "Zaktualizowano do wersji $NEW_VERSION - wymagany restart."
+cleanup
+# Kod 187 = sukces (konwencja dArkOS); skrypt ES-DE proponuje restart
+exit 187

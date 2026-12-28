@@ -1,0 +1,13 @@
+#!/bin/sh
+# Awaryjne zamknięcie emulatora/portu (MENU + START przez 2 s).
+# Najpierw SIGTERM (RetroArch zapisuje wtedy SRAM), po 2 s SIGKILL.
+
+EMUS="retroarch ppsspp PPSSPPSDL flycast mupen64plus drastic dosbox dosbox-pure scummvm gptokeyb gptokeyb2"
+
+for p in $EMUS; do killall -q -TERM "$p"; done
+# Porty PortMastera uruchamiane z /roms/ports lub /userdata/roms/ports
+pkill -TERM -f '/roms/ports/' 2>/dev/null
+sleep 2
+for p in $EMUS; do killall -q -KILL "$p"; done
+pkill -KILL -f '/roms/ports/' 2>/dev/null
+exit 0

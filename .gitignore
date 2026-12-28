@@ -1,0 +1,5 @@
+# Wyniki budowania poza repozytorium
+output/
+dl/
+*.pyc
+__pycache__/

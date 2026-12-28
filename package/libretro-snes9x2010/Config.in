@@ -1,0 +1,9 @@
+config BR2_PACKAGE_LIBRETRO_SNES9X2010
+	bool "snes9x2010 (Super Nintendo (lekki))"
+	depends on BR2_PACKAGE_RETROARCH
+	depends on BR2_INSTALL_LIBSTDCPP
+	default y if BR2_PACKAGE_LIBRETRO_CORES_DEFAULT
+	help
+	  Rdzeń libretro: Super Nintendo (lekki).
+
+	  https://github.com/libretro/snes9x2010

@@ -1,0 +1,14 @@
+#!/bin/sh
+# Serwer SSH (dropbear) uruchamiany tylko gdy SSH_ENABLED=yes
+# w /etc/rg40xxh.conf lub /userdata/system/rg40xxh.conf.
+# Oryginalny skrypt Buildroot jest przenoszony przez post-build.sh.
+
+. /etc/rg40xxh.conf
+[ -f /userdata/system/rg40xxh.conf ] && . /userdata/system/rg40xxh.conf
+INIT=/usr/share/rg40xxh/dropbear-init
+
+[ -x "$INIT" ] || exit 0
+if [ "$1" = "start" ] && [ "$SSH_ENABLED" != "yes" ]; then
+	exit 0
+fi
+exec "$INIT" "$@"

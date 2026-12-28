@@ -1,0 +1,9 @@
+config BR2_PACKAGE_LIBRETRO_HANDY
+	bool "handy (Atari Lynx)"
+	depends on BR2_PACKAGE_RETROARCH
+	depends on BR2_INSTALL_LIBSTDCPP
+	default y if BR2_PACKAGE_LIBRETRO_CORES_DEFAULT
+	help
+	  Rdzeń libretro: Atari Lynx.
+
+	  https://github.com/libretro/libretro-handy

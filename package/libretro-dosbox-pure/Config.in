@@ -1,0 +1,9 @@
+config BR2_PACKAGE_LIBRETRO_DOSBOX_PURE
+	bool "dosbox_pure (MS-DOS)"
+	depends on BR2_PACKAGE_RETROARCH
+	depends on BR2_INSTALL_LIBSTDCPP
+	default y if BR2_PACKAGE_LIBRETRO_CORES_DEFAULT
+	help
+	  Rdzeń libretro: MS-DOS.
+
+	  https://github.com/libretro/dosbox-pure

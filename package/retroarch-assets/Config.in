@@ -1,0 +1,8 @@
+config BR2_PACKAGE_RETROARCH_ASSETS
+	bool "retroarch-assets"
+	help
+	  Grafiki menu RetroArch (Ozone, XMB monochrome, RGUI, GLUI),
+	  czcionki i dźwięki. Instalowany jest tylko podzbiór potrzebny
+	  na ekranie 640x480, żeby oszczędzić miejsce.
+
+	  https://github.com/libretro/retroarch-assets

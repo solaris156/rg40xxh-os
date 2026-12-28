@@ -1,0 +1,36 @@
+#!/bin/sh
+# WiFi (Realtek RTL8821CS, sterownik rtw88_8821cs).
+# Konfiguracja sieci: /userdata/system/wifi/wpa_supplicant.conf
+# (tworzona przy pierwszym starcie z szablonu; można ją edytować na PC).
+
+CONF=/userdata/system/wifi/wpa_supplicant.conf
+IFACE=wlan0
+
+case "$1" in
+start)
+	[ -f "$CONF" ] || exit 0
+	grep -q "^[[:space:]]*ssid=" "$CONF" || exit 0
+	# Sterownik ładowany jest przez udev; czekamy maks. 5 s na interfejs
+	for i in 1 2 3 4 5 6 7 8 9 10; do
+		[ -e /sys/class/net/$IFACE ] && break
+		sleep 0.5
+	done
+	[ -e /sys/class/net/$IFACE ] || exit 0
+	iw dev $IFACE set power_save off 2>/dev/null
+	ip link set $IFACE up
+	wpa_supplicant -B -i $IFACE -c "$CONF" -P /run/wpa_supplicant.pid -s
+	# DHCP w tle, żeby nie spowalniać startu; po uzyskaniu adresu - NTP
+	udhcpc -b -i $IFACE -p /run/udhcpc.$IFACE.pid -S \
+		-s /usr/share/udhcpc/default.script >/dev/null 2>&1
+	(sleep 8; ntpd -n -q -p pool.ntp.org >/dev/null 2>&1) &
+	;;
+stop)
+	[ -f /run/udhcpc.$IFACE.pid ] && kill "$(cat /run/udhcpc.$IFACE.pid)" 2>/dev/null
+	[ -f /run/wpa_supplicant.pid ] && kill "$(cat /run/wpa_supplicant.pid)" 2>/dev/null
+	ip link set $IFACE down 2>/dev/null
+	;;
+restart)
+	"$0" stop; sleep 1; "$0" start
+	;;
+esac
+exit 0

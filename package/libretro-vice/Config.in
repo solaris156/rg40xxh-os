@@ -1,0 +1,9 @@
+config BR2_PACKAGE_LIBRETRO_VICE
+	bool "vice_x64 (Commodore 64)"
+	depends on BR2_PACKAGE_RETROARCH
+	depends on BR2_INSTALL_LIBSTDCPP
+	default y if BR2_PACKAGE_LIBRETRO_CORES_DEFAULT
+	help
+	  Rdzeń libretro: Commodore 64.
+
+	  https://github.com/libretro/vice-libretro

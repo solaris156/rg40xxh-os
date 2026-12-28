@@ -1,0 +1,9 @@
+config BR2_PACKAGE_LIBRETRO_FBNEO
+	bool "fbneo (Arcade (FinalBurn Neo), Neo Geo, CPS1/2/3)"
+	depends on BR2_PACKAGE_RETROARCH
+	depends on BR2_INSTALL_LIBSTDCPP
+	default y if BR2_PACKAGE_LIBRETRO_CORES_DEFAULT
+	help
+	  Rdzeń libretro: Arcade (FinalBurn Neo), Neo Geo, CPS1/2/3.
+
+	  https://github.com/libretro/FBNeo

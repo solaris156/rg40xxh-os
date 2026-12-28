@@ -1,0 +1,7 @@
+config BR2_PACKAGE_LIBRETRO_CORE_INFO
+	bool "libretro-core-info"
+	help
+	  Pliki .info opisujące rdzenie libretro (nazwy, rozszerzenia,
+	  wymagane BIOS-y). RetroArch używa ich w menu.
+
+	  https://github.com/libretro/libretro-core-info

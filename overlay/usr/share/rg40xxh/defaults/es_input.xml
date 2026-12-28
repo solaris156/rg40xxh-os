@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<!-- Mapowanie wbudowanego pada RG40XXH ("H700 Gamepad", sterownik
+     rocknix-joypad) dla ES-DE. Na podstawie ROCKNIX es_input.cfg.
+     ES-DE używa nazw przycisków w układzie SNES: a = prawy, b = dolny. -->
+<inputList>
+    <inputConfig type="joystick" deviceName="H700 Gamepad" deviceGUID="1900f6a24b480000df14000000010000">
+        <input name="a" type="button" id="1" value="1" />
+        <input name="b" type="button" id="0" value="1" />
+        <input name="x" type="button" id="3" value="1" />
+        <input name="y" type="button" id="2" value="1" />
+        <input name="leftshoulder" type="button" id="4" value="1" />
+        <input name="rightshoulder" type="button" id="5" value="1" />
+        <input name="lefttrigger" type="button" id="6" value="1" />
+        <input name="righttrigger" type="button" id="7" value="1" />
+        <input name="back" type="button" id="8" value="1" />
+        <input name="start" type="button" id="9" value="1" />
+        <input name="guide" type="button" id="10" value="1" />
+        <input name="leftthumbstickclick" type="button" id="11" value="1" />
+        <input name="rightthumbstickclick" type="button" id="12" value="1" />
+        <input name="dpup" type="button" id="13" value="1" />
+        <input name="dpdown" type="button" id="14" value="1" />
+        <input name="dpleft" type="button" id="15" value="1" />
+        <input name="dpright" type="button" id="16" value="1" />
+        <input name="leftthumbstickup" type="axis" id="1" value="-1" />
+        <input name="leftthumbstickdown" type="axis" id="1" value="1" />
+        <input name="leftthumbstickleft" type="axis" id="0" value="-1" />
+        <input name="leftthumbstickright" type="axis" id="0" value="1" />
+        <input name="rightthumbstickup" type="axis" id="3" value="-1" />
+        <input name="rightthumbstickdown" type="axis" id="3" value="1" />
+        <input name="rightthumbstickleft" type="axis" id="2" value="-1" />
+        <input name="rightthumbstickright" type="axis" id="2" value="1" />
+    </inputConfig>
+</inputList>

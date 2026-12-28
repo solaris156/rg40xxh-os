@@ -1,0 +1,30 @@
+#!/bin/sh
+# Instalacja/odświeżenie PortMastera na partycji danych.
+# Wywoływane przy pierwszym starcie (rg40xxh-firstboot) oraz po aktualizacji OTA,
+# gdy wersja w obrazie systemu jest nowsza od zainstalowanej.
+
+SRC=/usr/share/portmaster
+DST=/roms/ports
+VER_FILE="$DST/PortMaster/.rg40xxh-version"
+
+[ -f "$SRC/PortMaster.zip" ] || exit 0
+mkdir -p "$DST" || exit 1
+
+if [ "$1" != "--force" ] && [ -f "$VER_FILE" ] && \
+   [ "$(cat "$VER_FILE")" = "$(cat "$SRC/version")" ]; then
+	exit 0
+fi
+
+echo "PortMaster: instalacja wersji $(cat "$SRC/version")"
+unzip -o -q "$SRC/PortMaster.zip" -d "$DST" || exit 1
+cp "$SRC/version" "$VER_FILE"
+
+# Skrót widoczny w ES-DE (system "ports")
+cat > "$DST/PortMaster.sh" <<'EOS'
+#!/bin/bash
+# Uruchamia PortMastera (GUI). Dodane przez system RG40XXH-OS.
+export HOME=/userdata/system
+exec /roms/ports/PortMaster/PortMaster.sh "$@"
+EOS
+chmod +x "$DST/PortMaster.sh" "$DST/PortMaster/"*.sh 2>/dev/null
+exit 0
