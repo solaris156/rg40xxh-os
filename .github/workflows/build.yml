@@ -1,0 +1,102 @@
+name: Build RG40XXH-OS
+
+on:
+  workflow_dispatch:
+    inputs:
+      jobs:
+        description: "Liczba równoległych zadań kompilacji"
+        required: true
+        default: "2"
+        type: choice
+        options:
+          - "1"
+          - "2"
+          - "3"
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/build.yml"
+      - "scripts/**"
+      - "configs/**"
+      - "board/**"
+      - "package/**"
+      - "overlay/**"
+      - "external.mk"
+      - "external.desc"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rg40xxh-os-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Free runner disk space
+        run: |
+          echo "Disk before cleanup:"
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          sudo apt-get clean
+          echo "Disk after cleanup:"
+          df -h /
+
+      - name: Install host dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential gcc g++ make binutils patch diffutils findutils \
+            sed gawk bash perl python3 python3-setuptools tar gzip bzip2 \
+            xz-utils zstd lzip unzip cpio rsync file bc wget curl \
+            ca-certificates git libncurses-dev pkg-config dosfstools mtools fdisk
+
+      - name: Build RG40XXH-OS
+        env:
+          RG40XXH_OS_VERSION: ${{ github.run_number }}
+        run: |
+          JOBS="${{ inputs.jobs || '2' }}"
+          bash scripts/build-debian.sh --no-deps --reconfigure -j "$JOBS" \
+            --output "$HOME/rg40xxh-build/output" \
+            --buildroot "$HOME/rg40xxh-build/buildroot-2026.11" \
+            --dl-dir "$HOME/rg40xxh-build/dl"
+
+      - name: Show build outputs
+        if: always()
+        run: |
+          df -h /
+          if [ -d "$HOME/rg40xxh-build/output" ]; then
+            find "$HOME/rg40xxh-build/output/images" -maxdepth 1 -type f -printf '%f %s bytes\n' 2>/dev/null || true
+          fi
+
+      - name: Upload image and checksums
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rg40xxh-os-${{ github.run_number }}
+          path: |
+            ~/rg40xxh-build/output/images/rg40xxh-os.img
+            ~/rg40xxh-build/output/images/rg40xxh-os.img.xz
+            ~/rg40xxh-build/output/images/rg40xxh-os.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rg40xxh-os-build-log-${{ github.run_number }}
+          path: ~/rg40xxh-build/output/build.log
+          if-no-files-found: ignore
+          retention-days: 7
