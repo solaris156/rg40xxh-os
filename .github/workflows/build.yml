@@ -85,9 +85,9 @@ jobs:
         with:
           name: rg40xxh-os-${{ github.run_number }}
           path: |
-            ~/rg40xxh-build/output/images/rg40xxh-os.img
-            ~/rg40xxh-build/output/images/rg40xxh-os.img.xz
-            ~/rg40xxh-build/output/images/rg40xxh-os.sha256
+            /home/runner/rg40xxh-build/output/images/rg40xxh-os.img
+            /home/runner/rg40xxh-build/output/images/rg40xxh-os.img.xz
+            /home/runner/rg40xxh-build/output/images/rg40xxh-os.sha256
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
@@ -97,6 +97,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: rg40xxh-os-build-log-${{ github.run_number }}
-          path: ~/rg40xxh-build/output/build.log
+          path: /home/runner/rg40xxh-build/output/build.log
           if-no-files-found: ignore
           retention-days: 7
