@@ -82,3 +82,25 @@ Domyślny poziom 50 jest punktem startowym opartym na `lcd_backlight=50` w stock
 4. Potwierdzić obraz, odświeżanie, reset, zasilanie i regulację podświetlenia na fizycznym urządzeniu.
 
 Do czasu wykonania tych testów nie oznaczać obsługi LCD jako zakończonej.
+
+
+## Dodatkowa analiza binarnego kernela Stock OS (2026-12-30)
+
+Na podstawie dostarczonego disassembly obrazu kernela ARM64:
+
+- Funkcja pod adresem runtime `0xffffff8008d5fdb4` otrzymuje wskaźnik tekstowy w `x0`.
+- Dla niepustego tekstu porównuje 3 bajty z literałem pod adresem `0xffffff8008c36a5f` (wywołanie funkcji porównującej pod `0xffffff80083a9820`).
+- Gdy porównanie jest równe, zapisuje wartość `1` do globalnej zmiennej pod `0xffffff80091bcce0`; w przeciwnym przypadku zapisuje `0`.
+- Następnie odczytuje tę zmienną i loguje ją przez format `allen_boe_lcd=%d, str=%s`.
+- Funkcja eksportowana `allen_get_lcd_type` jedynie odczytuje tę globalną zmienną. Nie wykonuje odczytu GPIO.
+- `LCD_panel_init` odczytuje tę samą zmienną i wybiera jedną z dwóch ścieżek inicjalizacji zależnie od tego, czy wartość wynosi 1.
+
+### Co z tego wynika, a czego jeszcze nie dowiedziono
+
+To potwierdza, że stockowy kernel ma tekstowy mechanizm ustawiania wewnętrznego `lcd_type` na 0 albo 1. Sama funkcja ustawiająca wartość nie odczytuje PE6. Nie mamy jeszcze pełnego dowodu, że literał porównywany przez tę funkcję jest dokładnie wartością `boe` ani że ta funkcja jest zarejestrowana bezpośrednio pod parametrem `lcd_type=`; wymaga to prześledzenia rejestracji callbacku i bajtów literału.
+
+Na urządzeniu w `/proc/cmdline` występuje `lcd_type=boe`, a wcześniejszy log stockowego sterownika panelu raportował `lcd_type=1`. Są to zgodne obserwacje, ale bez potwierdzenia ścieżki rejestracji nie należy traktować ich jako dowodu, że tekst z cmdline jest jedynym źródłem wartości globalnej.
+
+Zewnętrzna analiza stockowego U-Boota RG40XX H w repozytorium Handtop wiąże PE6 low / wewnętrzne `lcd_type=1` z sekwencją panelu V2, a PE6 high / `lcd_type=0` z V1. To uzasadnia traktowanie V2 jako ważnego wariantu testowego, ale nie wystarcza do automatycznej zmiany DTS ani do stwierdzenia, że każdy egzemplarz RG40XX H ma V2.
+
+**Decyzja dla RG40XXH-OS:** na tym etapie nie zmieniamy na ślepo domyślnego wariantu DTS. Najpierw należy potwierdzić powiązanie tekstowego parametru z callbackiem oraz dostępność legalnego firmware dla wybranego wariantu. Nie dodajemy binariów ROCKNIX o nieustalonej licencji.
