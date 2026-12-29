@@ -19,7 +19,7 @@ diff --git a/Makefile b/Makefile
 index 0000000..0000000 100644
 --- a/Makefile
 +++ b/Makefile
-@@ -640,7 +640,9 @@ include Makefile.common
+@@ -640,6 +640,8 @@ include Makefile.common
  ifeq ($(HAVE_NEON), 1)
     COREFLAGS += -DHAVE_NEON -D__ARM_NEON__ -D__NEON_OPT -ftree-vectorize -funsafe-math-optimizations -fno-finite-math-only -DUSE_SSE2NEON
 +   # The legacy vectorizer option is not supported by AArch64 GCC.
