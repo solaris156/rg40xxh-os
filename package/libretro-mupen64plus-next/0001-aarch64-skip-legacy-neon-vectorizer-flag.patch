@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RG40XXH-OS maintainers <noreply@github.com>
+Date: Tue, 29 Dec 2026 10:00:00 +0100
+Subject: [PATCH] libretro-mupen64plus-next: skip ARM32 NEON flag on AArch64
+
+The upstream Makefile adds -mvectorize-with-neon-quad whenever
+HAVE_NEON=1. That option is specific to older 32-bit ARM GCC targets
+and is rejected by the AArch64 Buildroot toolchain.
+
+Keep the NEON feature defines and generic vectorization flags, but do
+not pass the unsupported option when building for AArch64.
+
+Signed-off-by: RG40XXH-OS maintainers <noreply@github.com>
+---
+ Makefile | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/Makefile b/Makefile
+index 0000000..0000000 100644
+--- a/Makefile
++++ b/Makefile
+@@ -640,6 +640,8 @@ include Makefile.common
+ ifeq ($(HAVE_NEON), 1)
+    COREFLAGS += -DHAVE_NEON -D__ARM_NEON__ -D__NEON_OPT -ftree-vectorize -funsafe-math-optimizations -fno-finite-math-only -DUSE_SSE2NEON
++   # The legacy vectorizer option is not supported by AArch64 GCC.
++   ifneq ($(ARCH),aarch64)
+    ifeq (,$(filter $(platform),ios-arm64 tvos-arm64))
+       COREFLAGS += -mvectorize-with-neon-quad -ftree-vectorizer-verbose=2
+    endif
++   endif
+ endif
+-- 
+2.47.3
