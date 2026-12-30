@@ -1,11 +1,6 @@
 diff --git a/Makefile b/Makefile
 --- a/Makefile
 +++ b/Makefile
-@@ -640,6 +640,6 @@
- ifeq ($(HAVE_NEON), 1)
-    COREFLAGS += -DHAVE_NEON -D__ARM_NEON__ -D__NEON_OPT -ftree-vectorize -funsafe-math-optimizations -fno-finite-math-only -DUSE_SSE2NEON
-    ifeq (,$(filter $(platform),ios-arm64 tvos-arm64))
+@@ -643 +643 @@
 -      COREFLAGS += -mvectorize-with-neon-quad -ftree-vectorizer-verbose=2
 +      COREFLAGS += $(if $(filter aarch64,$(ARCH)),,-mvectorize-with-neon-quad -ftree-vectorizer-verbose=2)
-    endif
- endif
