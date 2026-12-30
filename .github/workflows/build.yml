@@ -15,6 +15,7 @@ on:
   push:
     branches:
       - main
+      - "fix/**"
     paths:
       - ".github/workflows/build.yml"
       - "scripts/**"
@@ -70,6 +71,9 @@ jobs:
             --output "$HOME/rg40xxh-build/output" \
             --buildroot "$HOME/rg40xxh-build/buildroot-2026.11" \
             --dl-dir "$HOME/rg40xxh-build/dl"
+
+      - name: Verify effective Linux 7.3.10 configuration
+        run: bash scripts/check-kernel-config.sh "$HOME/rg40xxh-build/output"
 
       - name: Show build outputs
         if: always()
