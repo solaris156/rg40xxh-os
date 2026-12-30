@@ -14,8 +14,8 @@ The parent clock, the shared pair prescaler and the per-channel divider are
 picked by the driver from the requested waveform, so the
 allwinner,pwm-paired-channel-clock-* properties are gone.
 ---
- .../sun50i-h700-anbernic-rg35xx-2024.dts       | 16 ++++++++++++----
- 1 file changed, 13 insertions(+), 3 deletions(-)
+ .../sun50i-h700-anbernic-rg35xx-2024.dts       | 18 ++++++++++++++----
+ 1 file changed, 15 insertions(+), 3 deletions(-)
 
 [RG40XXH-OS: kontekst odświeżony dla Linux 7.3.10 (Buildroot stosuje patch -F0)]
 
@@ -23,7 +23,7 @@ diff --git a/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg35xx-2024.dts 
 index 855ee0b..58ace7d 100644
 --- a/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg35xx-2024.dts
 +++ b/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg35xx-2024.dts
-@@ -22,9 +22,10 @@ aliases {
+@@ -22,9 +22,12 @@ aliases {
  	};
  
  	backlight: backlight {
@@ -31,7 +31,9 @@ index 855ee0b..58ace7d 100644
 -		gpios = <&pio 3 28 GPIO_ACTIVE_HIGH>; // PD28
 -		default-on;
 +		compatible = "pwm-backlight";
-+		pwms = <&pwm 0 40000 0>;
++		pwms = <&pwm 0 20000 1>; /* 50 kHz, inverted, measured on RG40XX H */
++		brightness-levels = <0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100>;
++		default-brightness-level = <50>;
 +		pinctrl-0 = <&lcd_backlight_pin>;
 +		pinctrl-names = "default";
  	};
