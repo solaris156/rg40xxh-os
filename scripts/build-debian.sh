@@ -33,7 +33,7 @@ fi
 set -euo pipefail
 
 REPO_URL="${RG_REPO_URL:-https://github.com/solaris156/rg40xxh-os.git}"
-REPO_BRANCH="${RG_REPO_BRANCH:-feature/rg40xxh-os-initial}"
+REPO_BRANCH="${RG_REPO_BRANCH:-main}"
 BR_VERSION="2026.11"
 BR_URL="https://buildroot.org/downloads/buildroot-${BR_VERSION}.tar.xz"
 DEFCONFIG="rg40xxh_defconfig"

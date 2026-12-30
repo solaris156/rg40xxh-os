@@ -30,7 +30,7 @@ Inspiracje i źródła:
 
 ## Wymagania hosta
 
-Linux x86_64 (np. Debian 12/13, Ubuntu 24.04), ok. **40 GB** wolnego miejsca,
+Linux x86_64 (np. Debian 12/13, Ubuntu 24.04), ok. **80 GB** wolnego miejsca,
 8 GB RAM lub więcej. Pakiety:
 
 ```

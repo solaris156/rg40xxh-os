@@ -1,0 +1,6 @@
+diff --git a/Makefile b/Makefile
+--- a/Makefile
++++ b/Makefile
+@@ -643 +643 @@
+-      COREFLAGS += -mvectorize-with-neon-quad -ftree-vectorizer-verbose=2
++      COREFLAGS += $(if $(filter aarch64,$(ARCH)),,-mvectorize-with-neon-quad -ftree-vectorizer-verbose=2)
