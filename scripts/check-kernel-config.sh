@@ -9,27 +9,29 @@ if [[ -z "$OUT_DIR" || ! -d "$OUT_DIR/build" ]]; then
   exit 2
 fi
 
-shopt -s nullglob
-matches=()
-for makefile in "$OUT_DIR"/build/linux-*/Makefile; do
-  [[ -f "$makefile" ]] || continue
-  version=$(awk -F= '/^VERSION[[:space:]]*=/ {gsub(/[[:space:]]/, "", $2); print $2; exit}' "$makefile")
-  patchlevel=$(awk -F= '/^PATCHLEVEL[[:space:]]*=/ {gsub(/[[:space:]]/, "", $2); print $2; exit}' "$makefile")
-  sublevel=$(awk -F= '/^SUBLEVEL[[:space:]]*=/ {gsub(/[[:space:]]/, "", $2); print $2; exit}' "$makefile")
-  if [[ "$version.$patchlevel.$sublevel" == "7.3.10" ]]; then
-    matches+=("${makefile%/Makefile}")
-  fi
-done
+# Buildroot package linux-custom owns the target kernel source tree.
+# Do not discover kernels by globbing every linux-* directory: firmware and
+# linux-headers packages may also contain Makefiles with kernel-like version
+# fields, causing false positives.
+KERNEL_DIR="$OUT_DIR/build/linux-custom"
+KERNEL_MAKEFILE="$KERNEL_DIR/Makefile"
+KERNEL_CONFIG="$KERNEL_DIR/.config"
 
-if [[ ${#matches[@]} -ne 1 ]]; then
-  echo "BŁĄD: oczekiwano dokładnie jednego drzewa Linux 7.3.10, znaleziono: ${#matches[@]}" >&2
-  echo "Dostępne drzewa kernela:" >&2
-  printf '  %s\n' "$OUT_DIR"/build/linux-*/Makefile >&2
+if [[ ! -s "$KERNEL_MAKEFILE" ]]; then
+  echo "BŁĄD: nie znaleziono Makefile źródeł kernela: $KERNEL_MAKEFILE" >&2
   exit 1
 fi
 
-KERNEL_DIR="${matches[0]}"
-KERNEL_CONFIG="$KERNEL_DIR/.config"
+version=$(awk -F= '/^VERSION[[:space:]]*=/ {gsub(/[[:space:]]/, "", $2); print $2; exit}' "$KERNEL_MAKEFILE")
+patchlevel=$(awk -F= '/^PATCHLEVEL[[:space:]]*=/ {gsub(/[[:space:]]/, "", $2); print $2; exit}' "$KERNEL_MAKEFILE")
+sublevel=$(awk -F= '/^SUBLEVEL[[:space:]]*=/ {gsub(/[[:space:]]/, "", $2); print $2; exit}' "$KERNEL_MAKEFILE")
+kernel_version="$version.$patchlevel.$sublevel"
+
+if [[ "$kernel_version" != "7.3.10" ]]; then
+  echo "BŁĄD: oczekiwano Linux 7.3.10 w $KERNEL_DIR, znaleziono: $kernel_version" >&2
+  exit 1
+fi
+
 [[ -s "$KERNEL_CONFIG" ]] || { echo "BŁĄD: brak efektywnego $KERNEL_CONFIG" >&2; exit 1; }
 
 grep -Fq '# Linux/arm64 7.3.10 Kernel Configuration' "$KERNEL_CONFIG" || {
@@ -54,6 +56,6 @@ for option in "${required[@]}"; do
   fi
 done
 
-echo "OK: źródła kernela: Linux 7.3.10"
+echo "OK: źródła kernela: Linux $kernel_version ($KERNEL_DIR)"
 echo "OK: efektywna konfiguracja: $KERNEL_CONFIG"
 echo "OK: H700, ext4, exFAT, zram, DRM/Panfrost i RTL8821CS są skonfigurowane."
