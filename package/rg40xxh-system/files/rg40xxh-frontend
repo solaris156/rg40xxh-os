@@ -1,6 +1,6 @@
 #!/bin/sh
 # Pętla frontendu RG40XXH-OS.
-# Uruchamia ES-DE (lub RetroArch, gdy FRONTEND=retroarch w /etc/rg40xxh.conf
+# Uruchamia NEXUS (domyślnie), ES-DE lub RetroArch zgodnie z FRONTEND w /etc/rg40xxh.conf
 # albo /userdata/system/rg40xxh.conf). Po zakończeniu frontendu (np. restart
 # z menu ES-DE, zmiana wyjścia HDMI) uruchamia go ponownie.
 # Plik /run/rg40xxh/stop-frontend zatrzymuje pętlę (np. przed wyłączeniem).
@@ -23,11 +23,16 @@ while [ ! -e /run/rg40xxh/stop-frontend ]; do
 	# Rotacja logu (maks. ~512 KiB)
 	[ -f "$LOG" ] && [ "$(wc -c < "$LOG")" -gt 524288 ] && mv -f "$LOG" "$LOG.old"
 	echo "=== $(date) start: ${FRONTEND:-es-de} ===" >> "$LOG"
-	case "${FRONTEND:-es-de}" in
+	case "${FRONTEND:-nexus}" in
+		nexus)
+			[ -x /etc/init.d/S99nexus-launcher ] && /etc/init.d/S99nexus-launcher start
+			while [ -s /run/nexus-launcher.pid ] && kill -0 "$(cat /run/nexus-launcher.pid)" 2>/dev/null && [ ! -e /run/rg40xx/stop-frontend ]; do sleep 1; done
+			[ -x /etc/init.d/S99nexus-launcher ] && /etc/init.d/S99nexus-launcher stop
+			;;
 		retroarch)
 			retroarch --menu --config "$HOME/.config/retroarch/retroarch.cfg" >> "$LOG" 2>&1
 			;;
-		*)
+		es-de|*)
 			es-de --no-splash >> "$LOG" 2>&1
 			;;
 	esac
