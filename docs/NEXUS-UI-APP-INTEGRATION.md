@@ -27,7 +27,8 @@ Runtime theme loading now checks `/userdata/system/theme.conf` first and falls b
 
 Optional Buildroot package: `BR2_PACKAGE_NEXUS_THEMES`.
 
-Installed command:
+Installed commands:
+- `nexus-launcher-toggle enable|disable|status` — explicitly enable or disable launcher autostart. It is disabled by default so the existing frontend remains available.
 - `nexus-theme list` — list installed palettes.
 - `nexus-theme current` — show the active configuration.
 - `nexus-theme apply midnight|amber|classic` — apply a theme and restart the launcher if its supervisor is active.
