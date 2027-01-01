@@ -36,7 +36,7 @@ diff --git a/board/sunxi/board.c b/board/sunxi/board.c
 index 2929bc17..260fe7f7 100644
 --- a/board/sunxi/board.c
 +++ b/board/sunxi/board.c
-@@ -573,7 +573,25 @@ void sunxi_board_init(void)
+@@ -573,8 +573,26 @@ void sunxi_board_init(void)
  	power_failed = axp_init();
 
  	if (IS_ENABLED(CONFIG_AXP_DISABLE_BOOT_ON_POWERON) && !power_failed) {
@@ -61,7 +61,7 @@ index 2929bc17..260fe7f7 100644
 
  		pmic_bus_read(AXP_POWER_STATUS, &boot_reason);
  		if (boot_reason & AXP_POWER_STATUS_ALDO_IN) {
-@@ -580,3 +599,4 @@ void sunxi_board_init(void)
+@@ -581,3 +599,4 @@ void sunxi_board_init(void)
  			pmic_bus_write(0x32, BIT(7));
  		}
 +#endif
