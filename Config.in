@@ -1,6 +1,7 @@
 # Menu pakietów RG40XXH-OS (widoczne w "make menuconfig" -> External options)
 menu "RG40XXH-OS: system"
 	source "$BR2_EXTERNAL_RG40XXH_PATH/package/rg40xxh-system/Config.in"
+	source "$BR2_EXTERNAL_RG40XXH_PATH/package/nexus-launcher/Config.in"
 	source "$BR2_EXTERNAL_RG40XXH_PATH/package/rocknix-joypad/Config.in"
 endmenu
 
