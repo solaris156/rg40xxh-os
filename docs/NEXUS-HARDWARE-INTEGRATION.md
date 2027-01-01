@@ -17,11 +17,12 @@ Na podstawie kodu gałęzi `integration/nexus-os-hardware-base`:
 
 ## Istotne ryzyka wykryte w źródłach
 
-1. `configs/rg40xxh_defconfig` wskazuje kernel 7.3.10, natomiast nagłówek `board/anbernic/rg40xxh/linux.config` opisuje konfigurację wygenerowaną dla 7.3.5. Trzeba odtworzyć konfigurację dla faktycznie przypiętego kernela i sprawdzić wynik `olddefconfig` przed uznaniem jej za zgodną.
+1. `configs/rg40xxh_defconfig` wskazuje kernel 7.3.10, natomiast nagłówek `board/anbernic/rg40xxh/linux.config` opisuje konfigurację wygenerowaną dla 7.3.5. Defconfig NEXUS OS na gałęzi `test/paperplane-rg40xxh-integration` również przypina kernel 7.3.5. To oznacza, że nie wolno bezpośrednio mieszać konfiguracji kernela z RG40XXH-OS i NEXUS OS. Trzeba wybrać wspólną wersję bazową (na początek 7.3.5, zgodną z aktualnym NEXUS) albo świadomie odtworzyć konfigurację dla 7.3.10, a następnie sprawdzić wynik `olddefconfig`.
 2. README deklaruje 1 GB LPDDR4 i U-Boot LPDDR4, ale nie należy przenosić ustawień pamięci/DRAM do innego wariantu bez weryfikacji fizycznego sprzętu.
 3. W DTS widoczny jest UART5 i jeden GPIO opisany jako LED. To nie potwierdza obsługi 16 adresowalnych diod RGB ani protokołu MCU. Do tego potrzebna jest diagnostyka działającego stockmod/muOS i identyfikacja kontrolera.
-4. Build workflow uruchamia się automatycznie po pushu tylko na `main`. Dla tej gałęzi należy uruchamiać go ręcznie przez workflow_dispatch albo rozszerzyć filtr gałęzi w osobnym, świadomym kroku.
-5. Wstępny audyt źródeł nie jest dowodem działania na konsoli. Potrzebny będzie obraz testowy, kontrola sumy i test na fizycznym urządzeniu.
+4. NEXUS OS ma w swoim defconfig włączone `BR2_LINUX_KERNEL_DTB_OVERLAY_SUPPORT=y`; w defconfig RG40XXH-OS nie ma tej opcji. Trzeba porównać, czy NEXUS rzeczywiście potrzebuje overlayów dla paneli/DRAM i przenieść mechanizm tylko razem z poprawnymi bazowymi DTB i symbolami. Nie kopiować samej flagi bez testu `fdtoverlay`.
+5. Build workflow uruchamia się automatycznie po pushu tylko na `main` w konfiguracji bazowej. Filtr na gałąź integracyjną został dodany w tej gałęzi, ale GitHub może nie uruchomić workflow push z pliku istniejącego wyłącznie na gałęzi nie-domyślnej. Pierwszą kompilację należy uruchomić ręcznie przez workflow_dispatch, wybierając tę gałąź.
+6. Wstępny audyt źródeł nie jest dowodem działania na konsoli. Potrzebny będzie obraz testowy, kontrola sumy i test na fizycznym urządzeniu.
 
 ## Plan integracji
 
