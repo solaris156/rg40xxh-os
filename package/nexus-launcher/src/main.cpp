@@ -37,6 +37,28 @@ static SDL_Color C_MUTED{151, 166, 184, 255};
 static SDL_Color C_WARN{255, 190, 90, 255};
 
 
+static std::string trim(const std::string &s) {
+    const auto first = s.find_first_not_of(" \t\r\n");
+    if (first == std::string::npos) return {};
+    const auto last = s.find_last_not_of(" \t\r\n");
+    return s.substr(first, last - first + 1);
+}
+
+static std::vector<std::string> split(const std::string &s, char delim) {
+    std::vector<std::string> out;
+    std::string part;
+    for (char ch : s) {
+        if (ch == delim) {
+            out.push_back(trim(part));
+            part.clear();
+        } else {
+            part += ch;
+        }
+    }
+    out.push_back(trim(part));
+    return out;
+}
+
 static void loadTheme() {
     std::ifstream in("/etc/nexus/theme.conf");
     std::string line;
@@ -69,27 +91,6 @@ static void loadTheme() {
     }
 }
 
-static std::string trim(const std::string &s) {
-    const auto first = s.find_first_not_of(" \t\r\n");
-    if (first == std::string::npos) return {};
-    const auto last = s.find_last_not_of(" \t\r\n");
-    return s.substr(first, last - first + 1);
-}
-
-static std::vector<std::string> split(const std::string &s, char delim) {
-    std::vector<std::string> out;
-    std::string part;
-    for (char ch : s) {
-        if (ch == delim) {
-            out.push_back(trim(part));
-            part.clear();
-        } else {
-            part += ch;
-        }
-    }
-    out.push_back(trim(part));
-    return out;
-}
 
 static std::string lower(std::string s) {
     std::transform(s.begin(), s.end(), s.begin(),
@@ -476,6 +477,7 @@ static bool launchPortMaster(std::string &message, SDL_Window *&window, SDL_Rend
 }
 
 int main() {
+    loadTheme();
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) != 0) {
         std::cerr << "SDL_Init: " << SDL_GetError() << std::endl;
         return 1;
