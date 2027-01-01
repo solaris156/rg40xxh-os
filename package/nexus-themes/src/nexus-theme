@@ -1,0 +1,86 @@
+#!/bin/sh
+set -eu
+
+THEME_DIR=/usr/share/nexus/themes
+USER_DIR=/userdata/system
+USER_CONFIG=$USER_DIR/theme.conf
+DEFAULT_CONFIG=/etc/nexus/theme.conf
+
+usage() {
+  echo "Użycie: nexus-theme list | current | apply NAZWA | reset"
+}
+
+validate_theme() {
+  file=$1
+  [ -r "$file" ] || return 1
+  awk -F= '
+    /^[[:space:]]*#/ || /^[[:space:]]*$/ { next }
+    NF != 2 { bad=1; next }
+    {
+      key=$1; value=$2
+      if (key !~ /^(background|panel|card|selected|accent|text|muted|warning)$/) bad=1
+      if (value !~ /^[0-9]+,[0-9]+,[0-9]+$/) bad=1
+      n=split(value, rgb, ",")
+      if (n != 3) bad=1
+      for (i=1; i<=3; i++) if (rgb[i] < 0 || rgb[i] > 255) bad=1
+      seen[key]++
+      if (seen[key] > 1) bad=1
+    }
+    END {
+      required="background panel card selected accent text muted warning"
+      n=split(required, keys, " ")
+      for (i=1; i<=n; i++) if (seen[keys[i]] != 1) bad=1
+      exit bad
+    }
+  ' "$file"
+}
+
+case "${1:-}" in
+  list)
+    for file in "$THEME_DIR"/*.conf; do
+      [ -f "$file" ] || continue
+      name=${file##*/}
+      name=${name%.conf}
+      if [ -r "$USER_CONFIG" ] && cmp -s "$file" "$USER_CONFIG"; then
+        printf '* %s (aktywny)\n' "$name"
+      else
+        printf '  %s\n' "$name"
+      fi
+    done
+    ;;
+  current)
+    if [ -r "$USER_CONFIG" ]; then
+      echo "Aktywny motyw: własna konfiguracja użytkownika"
+      cat "$USER_CONFIG"
+    else
+      echo "Aktywny motyw: konfiguracja domyślna"
+      cat "$DEFAULT_CONFIG"
+    fi
+    ;;
+  apply)
+    [ "$#" -eq 2 ] || { usage >&2; exit 2; }
+    name=$2
+    case "$name" in *[!A-Za-z0-9_-]*|'') echo "Nieprawidłowa nazwa motywu." >&2; exit 2;; esac
+    source=$THEME_DIR/$name.conf
+    validate_theme "$source" || { echo "Motyw nie istnieje lub ma nieprawidłową konfigurację." >&2; exit 1; }
+    mkdir -p "$USER_DIR"
+    tmp=$USER_CONFIG.tmp.$$
+    trap 'rm -f "$tmp"' EXIT HUP INT TERM
+    install -m 0644 "$source" "$tmp"
+    mv -f "$tmp" "$USER_CONFIG"
+    trap - EXIT HUP INT TERM
+    if [ -x /etc/init.d/S99nexus-launcher ] && [ -s /run/nexus-launcher.pid ]; then
+      /etc/init.d/S99nexus-launcher restart
+    fi
+    echo "Zastosowano motyw: $name"
+    ;;
+  reset)
+    rm -f "$USER_CONFIG"
+    if [ -x /etc/init.d/S99nexus-launcher ] && [ -s /run/nexus-launcher.pid ]; then
+      /etc/init.d/S99nexus-launcher restart
+    fi
+    echo "Przywrócono domyślny motyw."
+    ;;
+  -h|--help|"") usage ;;
+  *) usage >&2; exit 2 ;;
+esac
