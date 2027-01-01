@@ -1,0 +1,6 @@
+config BR2_PACKAGE_NEXUS_HWDETECT
+	bool "NEXUS Hardware Detection"
+	help
+	  Read-only hardware inventory for NEXUS OS. Reports device-tree identity,
+	  detected sysfs devices, active kernel drivers and conservative driver hints.
+	  It never loads modules or changes hardware settings.
