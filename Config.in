@@ -2,6 +2,8 @@
 menu "RG40XXH-OS: system"
 	source "$BR2_EXTERNAL_RG40XXH_PATH/package/rg40xxh-system/Config.in"
 	source "$BR2_EXTERNAL_RG40XXH_PATH/package/nexus-launcher/Config.in"
+	source "$BR2_EXTERNAL_RG40XXH_PATH/package/nexus-themes/Config.in"
+	source "$BR2_EXTERNAL_RG40XXH_PATH/package/nexus-hwdetect/Config.in"
 	source "$BR2_EXTERNAL_RG40XXH_PATH/package/rocknix-joypad/Config.in"
 endmenu
 
