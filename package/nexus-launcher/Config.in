@@ -1,0 +1,9 @@
+config BR2_PACKAGE_NEXUS_LAUNCHER
+	bool "NEXUS Launcher (SDL2/KMS)"
+	depends on BR2_INSTALL_LIBSTDCPP
+	depends on BR2_PACKAGE_SDL2
+	select BR2_PACKAGE_SDL2_TTF
+	select BR2_PACKAGE_DEJAVU
+	help
+	  Native NEXUS game launcher for the RG40XX H display using SDL2/KMSDRM.
+	  Includes configurable color themes from /etc/nexus/theme.conf.
