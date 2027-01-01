@@ -12,6 +12,20 @@ on:
           - "1"
           - "2"
           - "3"
+  pull_request:
+    branches:
+      - main
+      - integration/nexus-os-hardware-base
+    paths:
+      - ".github/workflows/build.yml"
+      - "scripts/**"
+      - "configs/**"
+      - "Config.in"
+      - "board/**"
+      - "package/**"
+      - "overlay/**"
+      - "external.mk"
+      - "external.desc"
   push:
     branches:
       - main
