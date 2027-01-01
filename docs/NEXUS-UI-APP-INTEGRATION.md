@@ -1,48 +1,73 @@
-# NEXUS UI and application integration on RG40XXH-OS
+# NEXUS UI and hardware detection integration on RG40XXH-OS
 
 Target branch: `integration/nexus-os-hardware-base`
 
-This work keeps `nexus-os` and `rg40xxh-os` as separate repositories. NEXUS components are integrated as optional Buildroot packages; the RG40XXH-OS default frontend and boot flow are not replaced until the NEXUS launcher has passed build and device validation.
+The repositories `nexus-os` and `rg40xxh-os` remain separate. This branch is an integration and validation workspace. Existing RG40XXH-OS boot flow and EmulationStation frontend remain the fallback.
 
-## Scope approved for this integration
+## Approved phase
 
-1. NEXUS Launcher: port and adapt the SDL2/KMS launcher to the RG40XXH-OS Buildroot tree and runtime paths.
-2. NEXUS Themes and interface: introduce a shared theme/configuration layer for launcher screens. The current NEXUS source tree has a native launcher but no standalone theme package, so this is a new compatibility layer rather than a direct package copy.
-3. NEXUS App Manager: port the SDL2 UI and CLI scripts only after auditing the package-repository backend and persistent-data assumptions. The manager must not overwrite system files or install unverified packages.
-4. Emulator Manager: create a separate manager for emulator/core availability, system-to-emulator mapping, BIOS status and per-system settings. The current NEXUS tree has emulator packages and launcher mappings, but no standalone emulator-manager application to copy.
-5. Save Manager: explicitly deferred. Do not modify save-state or save-game paths, policies, or existing frontend behavior in this phase.
+Included now:
+1. NEXUS Launcher, adapted as an optional SDL2/KMS frontend.
+2. NEXUS interface layer represented by the launcher screens, controller navigation and shared runtime configuration.
+3. NEXUS Themes package with selectable palettes and persistent user override.
+4. Read-only hardware inventory and driver diagnostics.
 
-## Initial compatibility findings
+Deferred:
+- NEXUS App Manager and its package-repository backend.
+- Emulator Manager.
+- Save Manager and all save-state/save-game path changes.
 
-- NEXUS Launcher is a C++17 SDL2/SDL2_ttf application targeting 640x480 KMS/DRM. It reads `/etc/nexus/systems.conf`, scans `/userdata/roms` and optionally `/mnt/nexus-sd2`, and starts RetroArch or PPSSPP.
-- Its startup script assumes `/userdata`, `/dev/dri/card0`, Polish locale and NEXUS helper commands. These assumptions must be reconciled with RG40XXH-OS before enabling autostart.
-- NEXUS App Manager UI depends on Python 3, SDL2, SDL2_ttf, `nexus-apps` and `nexus-ports`. The latter two scripts have their own repository, archive-validation, persistent-storage and PortMaster assumptions. Copying only the UI would produce a non-functional manager.
-- RG40XXH-OS already builds EmulationStation Desktop Edition and RetroArch. NEXUS Launcher must therefore be selectable as an alternative frontend, not silently replace the existing frontend.
-- Both trees use SDL2/KMSDRM and Python 3 in their current configurations, but exact package options and toolchain compatibility still need build-time verification.
-- The NEXUS source tree does not currently contain a standalone theme package or emulator-manager application. These need to be designed against the RG40XXH-OS runtime rather than treated as existing components.
+## Launcher and interface
 
-## Integration rules
+The existing `package/nexus-launcher` is an adapted C++17 SDL2/SDL2_ttf application. It scans configured ROM folders, supports controller navigation and launches the configured emulator. It remains optional and must not silently replace the existing frontend.
 
-- Keep all changes on this integration branch; do not modify either repository's main branch.
-- Add Buildroot packages as optional components with explicit Kconfig switches.
-- Do not enable NEXUS autostart by default until the image boots and controller input, display release/restore, game launch and return-to-menu have been tested on the physical RG40XX H.
-- Keep the existing EmulationStation frontend available as a fallback.
-- Do not change kernel, DTB, GPIO, UART, power, bootloader or save-data behavior as part of the UI port.
-- Do not claim hardware validation from a successful compile or static test.
+Runtime theme loading now checks `/userdata/system/theme.conf` first and falls back to `/etc/nexus/theme.conf`. The user override is stored on the writable user-data partition.
 
-## Planned implementation order
+## Themes
 
-1. Port Launcher package and configuration as an opt-in frontend; reconcile paths and helper commands.
-2. Add shared theme schema, default theme assets/configuration and runtime theme selection.
-3. Port App Manager together with its required CLI/backend dependencies, after checking repository trust and package installation boundaries.
-4. Implement Emulator Manager around the emulator/core packages already available in RG40XXH-OS; initially support read-only inventory and configuration editing with validation.
-5. Add CI build and static checks. Hardware validation remains a separate required gate.
+Optional Buildroot package: `BR2_PACKAGE_NEXUS_THEMES`.
 
-## Acceptance criteria
+Installed command:
+- `nexus-theme list` — list installed palettes.
+- `nexus-theme current` — show the active configuration.
+- `nexus-theme apply midnight|amber|classic` — apply a theme and restart the launcher if its supervisor is active.
+- `nexus-theme reset` — remove the user override and return to the default palette.
 
-- Existing RG40XXH-OS default boot/frontend remains unchanged when NEXUS options are disabled.
-- NEXUS components build using the target tree's Buildroot/toolchain without importing NEXUS kernel or bootloader settings.
-- Launcher and manager do not write to the second SD card when it is mounted read-only.
-- Package installation validates HTTPS, archive paths and checksums and writes only to the persistent application area.
-- Emulator mapping changes are validated and reversible.
-- Save Manager remains out of scope until separately approved.
+Theme files use a constrained RGB schema. The command validates keys, duplicate entries and channel ranges before replacing the user configuration. It does not modify the read-only second SD card.
+
+## Hardware detection and driver diagnostics
+
+Optional Buildroot package: `BR2_PACKAGE_NEXUS_HWDETECT`.
+
+Installed command: `nexus-hwdetect`.
+
+It reports:
+- Device Tree model and compatible strings.
+- Kernel version and architecture.
+- DRM devices and backlight nodes.
+- Power-supply devices.
+- Devices on platform, I2C, SPI, USB and MMC buses.
+- Active driver symlinks and modalias values where exposed by sysfs.
+- Conservative subsystem hints for devices without a bound driver.
+
+This is intentionally read-only. It does not call modprobe, write to sysfs, install firmware or replace kernel drivers. On embedded Buildroot systems many drivers are built into the kernel and are not installable as separate packages. Any future automatic driver selection must be based on the exact modalias, kernel configuration, Device Tree and hardware revision. Unknown devices must be reported for review rather than guessed.
+
+## Compatibility and safety rules
+
+- All changes stay on this integration branch. Do not modify either repository's main branch.
+- NEXUS packages are optional Buildroot components.
+- NEXUS Launcher autostart is not enabled by this phase; keep the existing frontend as fallback until physical tests pass.
+- Do not change kernel, DTB, GPIO, UART, power, bootloader or save-data behavior as part of this UI phase.
+- Do not write to the second SD card.
+- Do not claim hardware validation from a successful compile or static check.
+- Do not automatically load or install a driver based only on a generic device name.
+
+## Validation gates
+
+1. Build the new optional packages with the RG40XXH-OS Buildroot/toolchain.
+2. Verify theme commands and invalid-theme rejection.
+3. Verify hardware report is read-only and does not attempt module loading or sysfs writes.
+4. Boot a test image on the physical RG40XX H and check LCD revision, controller input, display release/restore, game launch and return-to-menu.
+5. Compare the hardware report against the exact device revision before considering any driver or firmware change.
+
+A successful CI build proves package integration only. It does not prove that the image boots or that a detected device works correctly.
