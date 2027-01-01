@@ -10,6 +10,10 @@ LOGFILE=/var/log/nexus-launcher.log
 case "$1" in
   start)
     [ -x /usr/bin/nexus-launcher ] || exit 0
+    if [ ! -e /userdata/system/nexus-launcher.enabled ]; then
+      echo "NEXUS Launcher jest zainstalowany, ale autostart jest wyłączony."
+      exit 0
+    fi
     if ! grep -Eq ' /userdata(/| )' /proc/mounts; then
       echo "NEXUS: partycja /userdata nie jest zamontowana; nie uruchamiam launchera." >&2
       exit 1
