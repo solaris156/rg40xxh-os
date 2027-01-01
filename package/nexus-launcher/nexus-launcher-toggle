@@ -1,0 +1,27 @@
+#!/bin/sh
+set -eu
+MARKER=/userdata/system/nexus-launcher.enabled
+SERVICE=/etc/init.d/S99nexus-launcher
+case "${1:-}" in
+  enable)
+    mkdir -p /userdata/system
+    : > "$MARKER"
+    "$SERVICE" start
+    echo "Autostart NEXUS Launcher włączony."
+    ;;
+  disable)
+    rm -f "$MARKER"
+    "$SERVICE" stop
+    echo "Autostart NEXUS Launcher wyłączony."
+    ;;
+  status)
+    if [ -e "$MARKER" ]; then echo "enabled"; else echo "disabled"; fi
+    ;;
+  -h|--help|"")
+    echo "Użycie: nexus-launcher-toggle enable|disable|status"
+    ;;
+  *)
+    echo "Nieznana opcja: $1" >&2
+    exit 2
+    ;;
+esac
