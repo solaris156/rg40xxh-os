@@ -4,6 +4,10 @@ MARKER=/userdata/system/nexus-launcher.enabled
 SERVICE=/etc/init.d/S99nexus-launcher
 case "${1:-}" in
   enable)
+    if ! grep -Eq ' /userdata(/| )' /proc/mounts; then
+      echo "Partycja /userdata nie jest zamontowana." >&2
+      exit 1
+    fi
     mkdir -p /userdata/system
     : > "$MARKER"
     "$SERVICE" start
