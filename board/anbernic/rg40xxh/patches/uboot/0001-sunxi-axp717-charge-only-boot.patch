@@ -24,7 +24,7 @@ index e979ee4a..582e69ea 100644
 --- a/arch/arm/mach-sunxi/Kconfig
 +++ b/arch/arm/mach-sunxi/Kconfig
 @@ -954,7 +954,7 @@ config AXP_GPIO
-
+ 
  config AXP_DISABLE_BOOT_ON_POWERON
  	bool "Disable device boot on power plug-in"
 -	depends on AXP209_POWER || AXP221_POWER || AXP809_POWER || AXP818_POWER
@@ -32,15 +32,13 @@ index e979ee4a..582e69ea 100644
  	---help---
  	  Say Y here to prevent the device from booting up because of a plug-in
  	  event. When set, the device will boot into the SPL briefly to
- 	  determine why it was powered on and if it was determined because of a
- 	  plug-in event instead of a button press event it will shut back off.
 diff --git a/board/sunxi/board.c b/board/sunxi/board.c
 index 2929bc17..260fe7f7 100644
 --- a/board/sunxi/board.c
 +++ b/board/sunxi/board.c
 @@ -573,6 +573,24 @@ void sunxi_board_init(void)
  	power_failed = axp_init();
-
+ 
  	if (IS_ENABLED(CONFIG_AXP_DISABLE_BOOT_ON_POWERON) && !power_failed) {
 +#if defined(CONFIG_AXP717_POWER)
 +		/*
@@ -61,7 +59,7 @@ index 2929bc17..260fe7f7 100644
 +		}
 +#else
  		u8 boot_reason;
-
+ 
  		pmic_bus_read(AXP_POWER_STATUS, &boot_reason);
 @@ -580,6 +598,7 @@ void sunxi_board_init(void)
  			printf("Power on by plug-in, shutting down.\n");
@@ -69,7 +67,7 @@ index 2929bc17..260fe7f7 100644
  		}
 +#endif
  	}
-
+ 
  #ifdef CONFIG_AXP_DCDC1_VOLT
 diff --git a/include/axp717.h b/include/axp717.h
 new file mode 100644
@@ -98,16 +96,16 @@ index 00000000..c5f21c2c
 +#endif
 diff --git a/include/axp_pmic.h b/include/axp_pmic.h
 index 1806a727..71c0ce82 100644
---- a/include/axp717.h
-+++ b/include/axp717.h
+--- a/include/axp_pmic.h
++++ b/include/axp_pmic.h
 @@ -13,6 +13,7 @@
-+#include <axp717.h>
  #include <axp209.h>
  #include <axp221.h>
  #include <axp305.h>
 +#include <axp717.h>
  #include <axp809.h>
  #include <axp818.h>
-
---
+ 
+-- 
 2.56.0
+
