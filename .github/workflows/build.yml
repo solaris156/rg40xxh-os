@@ -20,6 +20,7 @@ on:
       - ".github/workflows/build.yml"
       - "scripts/**"
       - "configs/**"
+      - "Config.in"
       - "board/**"
       - "package/**"
       - "overlay/**"
