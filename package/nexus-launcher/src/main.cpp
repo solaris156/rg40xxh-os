@@ -60,7 +60,9 @@ static std::vector<std::string> split(const std::string &s, char delim) {
 }
 
 static void loadTheme() {
-    std::ifstream in("/etc/nexus/theme.conf");
+    const fs::path userTheme("/userdata/system/theme.conf");
+    const fs::path defaultTheme("/etc/nexus/theme.conf");
+    std::ifstream in(fs::exists(userTheme) ? userTheme : defaultTheme);
     std::string line;
     while (std::getline(in, line)) {
         line = trim(line);
