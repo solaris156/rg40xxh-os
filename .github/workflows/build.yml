@@ -15,6 +15,7 @@ on:
   push:
     branches:
       - main
+      - integration/nexus-os-hardware-base
     paths:
       - ".github/workflows/build.yml"
       - "scripts/**"
