@@ -94,7 +94,7 @@ diff --git a/include/axp_pmic.h b/include/axp_pmic.h
 index 1806a727..71c0ce82 100644
 --- a/include/axp_pmic.h
 +++ b/include/axp_pmic.h
-@@ -13,5 +13,6 @@
+@@ -13,6 +13,6 @@
  #include <axp209.h>
  #include <axp221.h>
  #include <axp305.h>
