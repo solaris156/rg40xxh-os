@@ -8,7 +8,7 @@ non-AArch64 targets.
 
 --- a/Makefile
 +++ b/Makefile
-@@ -638,9 +638,12 @@
+@@ -640,6 +640,9 @@
  ifeq ($(HAVE_NEON), 1)
     COREFLAGS += -DHAVE_NEON -D__ARM_NEON__ -D__NEON_OPT -ftree-vectorize -funsafe-math-optimizations -fno-finite-math-only -DUSE_SSE2NEON
     ifeq (,$(filter $(platform),ios-arm64 tvos-arm64))
