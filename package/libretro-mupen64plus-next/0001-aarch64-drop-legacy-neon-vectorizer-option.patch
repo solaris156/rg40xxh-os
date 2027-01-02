@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+Subject: [PATCH] GLideN64: omit legacy NEON quad-vectorizer flag on AArch64
+
+The GCC option -mvectorize-with-neon-quad is not supported by the
+AArch64 GCC toolchain used by Buildroot. Keep the NEON feature defines
+and generic vectorization flags, but only pass this legacy option to
+non-AArch64 targets.
+
+--- a/Makefile
++++ b/Makefile
+@@ -638,9 +638,12 @@
+ ifeq ($(HAVE_NEON), 1)
+    COREFLAGS += -DHAVE_NEON -D__ARM_NEON__ -D__NEON_OPT -ftree-vectorize -funsafe-math-optimizations -fno-finite-math-only -DUSE_SSE2NEON
+    ifeq (,$(filter $(platform),ios-arm64 tvos-arm64))
+-      COREFLAGS += -mvectorize-with-neon-quad -ftree-vectorizer-verbose=2
++      # This legacy GCC option is not accepted by AArch64 GCC.
++      ifneq ($(ARCH),aarch64)
++         COREFLAGS += -mvectorize-with-neon-quad -ftree-vectorizer-verbose=2
++      endif
+    endif
+ endif
